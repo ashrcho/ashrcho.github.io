@@ -1,5 +1,8 @@
 ---
 title: "Ashwin Chockkalingam"
+about:
+    template: solana
+    image: images/headshot.jpeg
 ---
 
 Hello! My name is Ashwin, and I'm currently a Master of Environmental Data Science Student at the University of California, Santa Barbara. 
