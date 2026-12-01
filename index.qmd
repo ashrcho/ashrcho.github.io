@@ -1,7 +1,5 @@
 ---
-title: "ashrcho.github.io"
+title: "Ashwin Chockkalingam"
 ---
 
-This is a Quarto website.
-
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+Hello! My name is Ashwin, and I'm currently a Master of Environmental Data Science Student at the University of California, Santa Barbara. 
