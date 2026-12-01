@@ -1,0 +1,6 @@
+# re-render a post only when its source file changes
+freeze: auto
+
+# your author info, applied to every post
+author:
+  - name: Ashwin Chockkalingam

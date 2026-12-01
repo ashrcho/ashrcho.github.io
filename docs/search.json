@@ -1,10 +1,10 @@
 [
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "Blog",
     "section": "",
-    "text": "About this site"
+    "text": "Your post title\n\n\nOne-sentence summary shown on the listing page\n\n\n\n\n\nDec 1, 2026\n\n\nAshwin Chockkalingam\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "index.html",
@@ -12,5 +12,12 @@
     "title": "Ashwin Chockkalingam",
     "section": "",
     "text": "Hello! My name is Ashwin, and I’m currently a Master of Environmental Data Science Student at the University of California, Santa Barbara."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
   }
 ]

@@ -1,0 +1,5 @@
+---
+title: "Your post title"
+description: "One-sentence summary shown on the listing page"
+date: 2026-12-01
+---
