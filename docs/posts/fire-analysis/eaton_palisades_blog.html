@@ -9,7 +9,7 @@
 <meta name="author" content="Ashwin Chockkalingam">
 <meta name="dcterms.date" content="2026-12-02">
 
-<title>Eaton and Palisades Fires: Burn Scars and Land Cover – ashrcho.github.io</title>
+<title>A Geospatial Analysis of the Eaton and Palisades Fires: Burn Scars and Land Cover – ashrcho.github.io</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -166,31 +166,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#highlights" id="toc-highlights" class="nav-link" data-scroll-target="#highlights">Highlights</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
-  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a>
+  <ul class="collapse">
+  <li><a href="#exploring-the-fire-perimeters" id="toc-exploring-the-fire-perimeters" class="nav-link" data-scroll-target="#exploring-the-fire-perimeters">Exploring the fire perimeters</a></li>
+  </ul></li>
   <li><a href="#part-1-seeing-the-burn-scars-with-false-color-imagery" id="toc-part-1-seeing-the-burn-scars-with-false-color-imagery" class="nav-link" data-scroll-target="#part-1-seeing-the-burn-scars-with-false-color-imagery">Part 1: Seeing the Burn Scars with False Color Imagery</a>
   <ul class="collapse">
   <li><a href="#loading-the-landsat-data" id="toc-loading-the-landsat-data" class="nav-link" data-scroll-target="#loading-the-landsat-data">Loading the Landsat data</a></li>
-  <li><a href="#restoring-the-crs" id="toc-restoring-the-crs" class="nav-link" data-scroll-target="#restoring-the-crs">Restoring the CRS</a></li>
+  <li><a href="#checking-and-restoring-the-crs" id="toc-checking-and-restoring-the-crs" class="nav-link" data-scroll-target="#checking-and-restoring-the-crs">Checking and restoring the CRS</a></li>
   <li><a href="#true-color-image" id="toc-true-color-image" class="nav-link" data-scroll-target="#true-color-image">True color image</a></li>
   <li><a href="#false-color-image" id="toc-false-color-image" class="nav-link" data-scroll-target="#false-color-image">False color image</a></li>
   <li><a href="#mapping-the-burn-scars" id="toc-mapping-the-burn-scars" class="nav-link" data-scroll-target="#mapping-the-burn-scars">Mapping the burn scars</a></li>
   </ul></li>
-  <li><a href="#part-2-what-was-on-the-ground-before-the-fires" id="toc-part-2-what-was-on-the-ground-before-the-fires" class="nav-link" data-scroll-target="#part-2-what-was-on-the-ground-before-the-fires">Part 2: What Was on the Ground Before the Fires</a>
+  <li><a href="#part-2-land-cover-analysis" id="toc-part-2-land-cover-analysis" class="nav-link" data-scroll-target="#part-2-land-cover-analysis">Part 2: Land Cover Analysis</a>
   <ul class="collapse">
   <li><a href="#finding-the-land-cover-map" id="toc-finding-the-land-cover-map" class="nav-link" data-scroll-target="#finding-the-land-cover-map">Finding the land cover map</a></li>
   <li><a href="#clipping-to-the-fire-perimeters" id="toc-clipping-to-the-fire-perimeters" class="nav-link" data-scroll-target="#clipping-to-the-fire-perimeters">Clipping to the fire perimeters</a></li>
   <li><a href="#mapping-land-cover" id="toc-mapping-land-cover" class="nav-link" data-scroll-target="#mapping-land-cover">Mapping land cover</a></li>
+  <li><a href="#land-cover-statistics" id="toc-land-cover-statistics" class="nav-link" data-scroll-target="#land-cover-statistics">Land cover statistics</a></li>
+  <li><a href="#built-area" id="toc-built-area" class="nav-link" data-scroll-target="#built-area">Built area</a></li>
+  <li><a href="#comparing-the-two-fires" id="toc-comparing-the-two-fires" class="nav-link" data-scroll-target="#comparing-the-two-fires">Comparing the two fires</a></li>
+  <li><a href="#checking-the-areas" id="toc-checking-the-areas" class="nav-link" data-scroll-target="#checking-the-areas">Checking the areas</a></li>
+  <li><a href="#reflection-questions" id="toc-reflection-questions" class="nav-link" data-scroll-target="#reflection-questions">Reflection Questions</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content page-columns page-full" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Eaton and Palisades Fires: Burn Scars and Land Cover</h1>
+<h1 class="title">A Geospatial Analysis of the Eaton and Palisades Fires: Burn Scars and Land Cover</h1>
   <div class="quarto-categories">
     <div class="quarto-category">Python</div>
     <div class="quarto-category">Geospatial</div>
@@ -227,18 +235,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../images/fire.jpg" class="img-fluid figure-img"></p>
-<figcaption>Photo: Brian van der Brug / Los Angeles Times</figcaption>
+<figcaption>Airtanker unloading water onto the Palisades Fire. Jan.&nbsp;7, 2025 <a href="https://www.latimes.com/environment/story/2026-10-02/long-awaited-investigation-outlines-failures-of-eaton-palisades-fires">Photo: Brian van der Brug / Los Angeles Times</a></figcaption>
 </figure>
 </div>
-<p>The full analysis, including the complete notebooks, is available in the <a href="https://github.com/ashrcho/eds220-hwk4">GitHub repository</a>.</p>
+<p>The full analysis for this project is available in this <a href="https://github.com/ashrcho/eds220-hwk4">GitHub repository</a>.</p>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>In January 2025, the Eaton and Palisades Fires burned through parts of Los Angeles County. This geospatial analysis project contains two parts:</p>
+<p>The Palisades and Eaton fires were a pair of highly deadly and destructive fires that occurred in Los Angeles County in January of 2025. They started on the same day, January 7, and were both fully contained by January 31. Together, the two fires burned a total of 37,469 acres. The Palisades Fire began in the Santa Monica Mountains before spreading southwards, covering a large portion of the Pacific Palisades neighborhood. The Eaton Fire initially burned in Eaton Canyon in the San Gabriel Mountains before spreading southward into the Altadena community and the city of Sierra Madre. Both fires were made significantly more dangerous by the strong Santa Ana winds, which helped push and spread them. In total, the fires killed 31 people and caused an estimated $52.5 billion in damages.</p>
+<p>Given the deadly and widespread impacts of these fires, it is important to assess where they burned and what was affected inside the areas burned to develop an accurate picture of what occurred. Remote sensing serves us well in that aim because we can assess large areas of land without being on the ground. This project has two analyses, the first showing where the fires burned and the second assessing the land cover of those burn areas:</p>
 <ol type="1">
-<li>Visualizing the burn scars of the Eaton and Palisades Fires.</li>
-<li>Mapping the land cover inside the fire perimeters before the fires occurred.</li>
+<li>Burn scars: visualizing where each fire burned using a false color satellite image and the fire perimeters</li>
+<li>Land cover: mapping the types of land (trees, grass, buildings) inside the fire perimeters before the fires and calculating what percentage was human-developed area</li>
 </ol>
-<p>This analysis helps us understand spatially where the Eaton and Palisades Fires burned, and what was on the ground in those areas before they burned.</p>
+<p>One aspect not addressed in this project but worth exploring is why certain areas burned while others did not. Understanding these patterns could help inform future fire prevention measures.</p>
 </section>
 <section id="highlights" class="level2">
 <h2 class="anchored" data-anchor-id="highlights">Highlights</h2>
@@ -252,16 +261,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
 <ul>
-<li><strong>Fire perimeters (vector):</strong> Eaton and Palisades dissolved fire perimeters (2025) from the Los Angeles County Enterprise GIS hub. They were built from NIFC FIRIS daily perimeter snapshots and dissolved into one burn perimeter per fire. Downloaded as GeoJSON files and used in both parts of the analysis.</li>
-<li><strong>Landsat 8 imagery (raster):</strong> Collection 2 Level-2 surface reflectance produced by the USGS. The scene is from February 23, 2025 and includes the visible, near infrared and shortwave infrared bands. Accessed via the Microsoft Planetary Computer and downloaded as a NetCDF file.</li>
-<li><strong>Land cover (raster):</strong> 10 m annual land cover map (9-class) made from Sentinel-2 imagery by Impact Observatory, Microsoft and Esri. Each pixel is labeled with a class such as trees or built area. We use the 2023 map since it’s the most recent one, and we accessed it through the Planetary Computer’s STAC catalog.</li>
-<li><strong>Land cover class labels (CSV):</strong> the code, name and official color of each class, prepared by the course teaching team.</li>
+<li><strong>Fire perimeters (vector):</strong> Eaton and Palisades dissolved fire perimeters (2025) from the Los Angeles County Enterprise GIS hub. They were built from NIFC FIRIS daily perimeter snapshots and dissolved into one burn perimeter per fire.</li>
+<li><strong>Landsat 8 imagery (raster):</strong> Collection 2 Level-2 surface reflectance produced by the USGS. The scene is from February 23, 2025 and includes the visible, near infrared and shortwave infrared bands. Accessed via the Microsoft Planetary Computer.</li>
+<li><strong>Land cover (raster):</strong> 10 meter annual land cover map (9-class) made from Sentinel-2 imagery by Impact Observatory, Microsoft and Esri. Each pixel is labeled with a class such as trees or built area. We use the 2023 map since it’s the most recent one, and we accessed it through the Planetary Computer’s STAC catalog.</li>
+<li><strong>Land cover class labels (CSV):</strong> the code, name and official color of each class.</li>
 </ul>
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
-<p>Both analyses use the same fire perimeters, which we load once at the start along with the libraries.</p>
-<div id="71346ea6" class="cell" data-execution_count="1">
+<p>Both analyses use the fire perimeter vector data. We can load it in once here at the start along with the relevant libraries.</p>
+<div id="0ac9f6bd" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import libraries</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -274,31 +283,112 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pystac_client</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> planetary_computer</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="096565de" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import fire perimeters</span></span>
+<div id="7b1403cd" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import fire perimeter data</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>eaton_perimeter <span class="op">=</span> gpd.read_file(os.path.join(<span class="st">'data'</span>, <span class="st">'Eaton_Perimeter_20250121.geojson'</span>))</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pali_perimeter <span class="op">=</span> gpd.read_file(os.path.join(<span class="st">'data'</span>, <span class="st">'Palisades_Perimieter_20250121.geojson'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Both perimeters are in WGS 84 (EPSG:4326), which is a geographic CRS, and both are dissolved, meaning each fire’s polygons are merged into one row. They are both MultiPolygons, where tiny areas burned separately from the main burn area.</p>
+<section id="exploring-the-fire-perimeters" class="level3">
+<h3 class="anchored" data-anchor-id="exploring-the-fire-perimeters">Exploring the fire perimeters</h3>
+<p>Next we can check the columns, number of rows, type, and CRS of both fire perimeter geodataframes.</p>
+<div id="a198c953" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades fire perimeter columns: </span><span class="sc">{</span>pali_perimeter<span class="sc">.</span>columns<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton fire perimeter columns: </span><span class="sc">{</span>eaton_perimeter<span class="sc">.</span>columns<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of rows</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades fire perimeter nrows: </span><span class="sc">{</span>pali_perimeter<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton fire perimeter nrows: </span><span class="sc">{</span>eaton_perimeter<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Check geometry type</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades fire perimeter geometry type: </span><span class="sc">{</span>pali_perimeter<span class="sc">.</span>geom_type<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton fire perimeter geometry type: </span><span class="sc">{</span>eaton_perimeter<span class="sc">.</span>geom_type<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co"># CRS</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades fire perimeter CRS: </span><span class="sc">{</span>pali_perimeter<span class="sc">.</span>crs<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton fire perimeter CRS: </span><span class="sc">{</span>eaton_perimeter<span class="sc">.</span>crs<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Check geographic or projected</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades fire perimeter CRS is geographic: </span><span class="sc">{</span>pali_perimeter<span class="sc">.</span>crs<span class="sc">.</span>is_geographic<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton fire perimeter CRS is geographic: </span><span class="sc">{</span>eaton_perimeter<span class="sc">.</span>crs<span class="sc">.</span>is_geographic<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Palisades fire perimeter columns: Index(['OBJECTID', 'YEAR_', 'STATE', 'AGENCY', 'UNIT_ID', 'FIRE_NAME', 'type',
+       'INC_NUM', 'IRWINID', 'ALARM_DATE', 'CONT_DATE', 'CAUSE', 'C_METHOD',
+       'OBJECTIVE', 'GIS_ACRES', 'COMMENTS', 'COMPLEX_NAME', 'COMPLEX_ID',
+       'FIRE_NUM', 'GlobalID', 'DECADES', 'Shape__Area', 'Shape__Length',
+       'geometry'],
+      dtype='object')
+Eaton fire perimeter columns: Index(['OBJECTID', 'YEAR_', 'STATE', 'AGENCY', 'UNIT_ID', 'FIRE_NAME', 'type',
+       'INC_NUM', 'IRWINID', 'ALARM_DATE', 'CONT_DATE', 'CAUSE', 'C_METHOD',
+       'OBJECTIVE', 'GIS_ACRES', 'COMMENTS', 'COMPLEX_NAME', 'COMPLEX_ID',
+       'FIRE_NUM', 'GlobalID', 'DECADES', 'Shape__Area', 'Shape__Length',
+       'geometry'],
+      dtype='object')
+
+Palisades fire perimeter nrows: 1
+Eaton fire perimeter nrows: 1
+
+Palisades fire perimeter geometry type: MultiPolygon
+Eaton fire perimeter geometry type: MultiPolygon
+
+Palisades fire perimeter CRS: EPSG:4326
+Eaton fire perimeter CRS: EPSG:4326
+
+Palisades fire perimeter CRS is geographic: True
+Eaton fire perimeter CRS is geographic: True</code></pre>
+</div>
+</div>
+<p>We should also plot both perimeters to see their shape.</p>
+<div id="9e3d437f" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># quickly plot both perimeters</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>eaton_perimeter.plot(ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Eaton Fire Perimeter'</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>pali_perimeter.plot(ax<span class="op">=</span>axes[<span class="dv">1</span>])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'Palisades Fire Perimeter'</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="eaton_palisades_blog_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Eaton and Palisades fire perimeters, including the small areas that burned separately from each main burn area.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Both perimeters are in WGS 84 (EPSG:4326), which is a geographic CRS, and both are dissolved, meaning each fire’s polygons are merged into one row. They are both MultiPolygons, and as we can see in the plots, tiny areas burned separately from the main burn area.</p>
+</section>
 </section>
 <section id="part-1-seeing-the-burn-scars-with-false-color-imagery" class="level2">
 <h2 class="anchored" data-anchor-id="part-1-seeing-the-burn-scars-with-false-color-imagery">Part 1: Seeing the Burn Scars with False Color Imagery</h2>
 <section id="loading-the-landsat-data" class="level3">
 <h3 class="anchored" data-anchor-id="loading-the-landsat-data">Loading the Landsat data</h3>
-<p>The Landsat 8 data is from February 23rd, 2025, about a month after the Palisades and Eaton fires burned in January 2025. We load it from a NetCDF file with <code>xarray</code>. The variables in this dataset are the spectral bands the satellite collected information on: red, green, blue, <code>nir08</code> (near infrared), and <code>swir22</code> (shortwave infrared), plus <code>spatial_ref</code>, which holds the CRS information.</p>
-<div id="5649ea08" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import Landsat 8 data</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> xr.open_dataset(os.path.join(<span class="st">'data'</span>, <span class="st">'landsat8-2025-02-23-palisades-eaton.nc'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The Landsat 8 data is from February 23rd, 2025, about a month after the Palisades and Eaton fires burned in January 2025. We can load the data in from a NetCDF file using <code>xarray</code>.</p>
+<div id="b66bba23" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import Landsat 8 data</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> xr.open_dataset(os.path.join(<span class="st">'data'</span>, <span class="st">'landsat8-2025-02-23-palisades-eaton.nc'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="restoring-the-crs" class="level3">
-<h3 class="anchored" data-anchor-id="restoring-the-crs">Restoring the CRS</h3>
-<p>When we check the CRS of the Landsat data, it outputs <code>None</code> because <code>rioxarray</code> can’t find it. We can get the CRS through <code>spatial_ref</code> and set it for the dataset. The data is in WGS 84 / UTM zone 11N (EPSG:32611), a projected CRS measured in meters.</p>
-<div id="c420622e" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># get the CRS from spatial_ref and assign it to the dataset</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>crs_value <span class="op">=</span> landsat[<span class="st">'spatial_ref'</span>].crs_wkt</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>landsat.rio.write_crs(crs_value, inplace<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="4">
+<section id="checking-and-restoring-the-crs" class="level3">
+<h3 class="anchored" data-anchor-id="checking-and-restoring-the-crs">Checking and restoring the CRS</h3>
+<p>Next we need to get the CRS of the Landsat data.</p>
+<div id="a33d242e" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check the CRS of the Landsat data</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>None</code></pre>
+</div>
+</div>
+<p>The CRS outputs <code>None</code> because <code>rioxarray</code> can’t find it. We can get the CRS through <code>spatial_ref</code> instead and set it for the dataset.</p>
+<div id="fdfd44dd" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># get the CRS from spatial_ref and assign it to the dataset</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>crs_value <span class="op">=</span> landsat[<span class="st">'spatial_ref'</span>].crs_wkt</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>landsat.rio.write_crs(crs_value, inplace<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
 <div><svg style="position: absolute; width: 0; height: 0; overflow: hidden">
 <defs>
 <symbol id="icon-database" viewbox="0 0 32 32">
@@ -680,83 +770,118 @@ Data variables:
     green        (y, x) float32 16MB ...
     blue         (y, x) float32 16MB ...
     nir08        (y, x) float32 16MB ...
-    swir22       (y, x) float32 16MB ...</pre><div class="xr-wrap" style="display:none"><div class="xr-header"><div class="xr-obj-type">xarray.Dataset</div></div><ul class="xr-sections"><li class="xr-section-item"><input id="section-b046f97f-a3ca-4edc-978a-531cc65e509b" class="xr-section-summary-in" type="checkbox" disabled=""><label for="section-b046f97f-a3ca-4edc-978a-531cc65e509b" class="xr-section-summary" title="Expand/collapse section">Dimensions:</label><div class="xr-section-inline-details"><ul class="xr-dim-list"><li><span class="xr-has-index">y</span>: 1418</li><li><span class="xr-has-index">x</span>: 2742</li></ul></div><div class="xr-section-details"></div></li><li class="xr-section-item"><input id="section-2df2cb4e-404b-4358-bb27-7e5be7c2f2bc" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-2df2cb4e-404b-4358-bb27-7e5be7c2f2bc" class="xr-section-summary">Coordinates: <span>(4)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">y</span></div><div class="xr-var-dims">(y)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">3.799e+06 3.799e+06 ... 3.757e+06</div><input id="attrs-7578c2c6-c232-4535-a628-36a06336c3fe" class="xr-var-attrs-in" type="checkbox"><label for="attrs-7578c2c6-c232-4535-a628-36a06336c3fe" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-02975c42-c0b0-4233-9635-e5c0ccf7dbd6" class="xr-var-data-in" type="checkbox"><label for="data-02975c42-c0b0-4233-9635-e5c0ccf7dbd6" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>units :</span></dt><dd>metre</dd><dt><span>resolution :</span></dt><dd>-30.0</dd><dt><span>crs :</span></dt><dd>EPSG:32611</dd><dt><span>axis :</span></dt><dd>Y</dd><dt><span>long_name :</span></dt><dd>y coordinate of projection</dd><dt><span>standard_name :</span></dt><dd>projection_y_coordinate</dd></dl></div><div class="xr-var-data"><pre>array([3799050., 3799020., 3798990., ..., 3756600., 3756570., 3756540.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">x</span></div><div class="xr-var-dims">(x)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">3.344e+05 3.344e+05 ... 4.166e+05</div><input id="attrs-c041720e-735c-4cf3-bc00-8e81dddbff8a" class="xr-var-attrs-in" type="checkbox"><label for="attrs-c041720e-735c-4cf3-bc00-8e81dddbff8a" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-e9b300f4-c51e-49a7-b974-233933a2c895" class="xr-var-data-in" type="checkbox"><label for="data-e9b300f4-c51e-49a7-b974-233933a2c895" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>units :</span></dt><dd>metre</dd><dt><span>resolution :</span></dt><dd>30.0</dd><dt><span>crs :</span></dt><dd>EPSG:32611</dd><dt><span>axis :</span></dt><dd>X</dd><dt><span>long_name :</span></dt><dd>x coordinate of projection</dd><dt><span>standard_name :</span></dt><dd>projection_x_coordinate</dd></dl></div><div class="xr-var-data"><pre>array([334410., 334440., 334470., ..., 416580., 416610., 416640.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>time</span></div><div class="xr-var-dims">()</div><div class="xr-var-dtype">datetime64[ns]</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-fe1de3f2-70e7-4e41-b508-9258db404ee3" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-fe1de3f2-70e7-4e41-b508-9258db404ee3" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-f13348cf-c244-4531-b015-6a0d409febff" class="xr-var-data-in" type="checkbox"><label for="data-f13348cf-c244-4531-b015-6a0d409febff" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>[1 values with dtype=datetime64[ns]]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>spatial_ref</span></div><div class="xr-var-dims">()</div><div class="xr-var-dtype">int64</div><div class="xr-var-preview xr-preview">0</div><input id="attrs-ce9f1157-5592-4481-bfb5-53f98e600df4" class="xr-var-attrs-in" type="checkbox"><label for="attrs-ce9f1157-5592-4481-bfb5-53f98e600df4" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-e2e8a428-406f-4431-8e9f-2ebf17079649" class="xr-var-data-in" type="checkbox"><label for="data-e2e8a428-406f-4431-8e9f-2ebf17079649" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>crs_wkt :</span></dt><dd>PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</dd><dt><span>semi_major_axis :</span></dt><dd>6378137.0</dd><dt><span>semi_minor_axis :</span></dt><dd>6356752.314245179</dd><dt><span>inverse_flattening :</span></dt><dd>298.257223563</dd><dt><span>reference_ellipsoid_name :</span></dt><dd>WGS 84</dd><dt><span>longitude_of_prime_meridian :</span></dt><dd>0.0</dd><dt><span>prime_meridian_name :</span></dt><dd>Greenwich</dd><dt><span>geographic_crs_name :</span></dt><dd>WGS 84</dd><dt><span>horizontal_datum_name :</span></dt><dd>World Geodetic System 1984</dd><dt><span>projected_crs_name :</span></dt><dd>WGS 84 / UTM zone 11N</dd><dt><span>grid_mapping_name :</span></dt><dd>transverse_mercator</dd><dt><span>latitude_of_projection_origin :</span></dt><dd>0.0</dd><dt><span>longitude_of_central_meridian :</span></dt><dd>-117.0</dd><dt><span>false_easting :</span></dt><dd>500000.0</dd><dt><span>false_northing :</span></dt><dd>0.0</dd><dt><span>scale_factor_at_central_meridian :</span></dt><dd>0.9996</dd><dt><span>spatial_ref :</span></dt><dd>PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</dd></dl></div><div class="xr-var-data"><pre>array(0)</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-ffd10966-faff-4ef6-829b-de25836a7d21" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-ffd10966-faff-4ef6-829b-de25836a7d21" class="xr-section-summary">Data variables: <span>(5)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span>red</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-2e5d359e-dd1a-413b-a9d8-70abe5036c06" class="xr-var-attrs-in" type="checkbox"><label for="attrs-2e5d359e-dd1a-413b-a9d8-70abe5036c06" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-0650706c-541e-4f2b-b42d-e7e17fa80506" class="xr-var-data-in" type="checkbox"><label for="data-0650706c-541e-4f2b-b42d-e7e17fa80506" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>green</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-0e301911-3669-4d62-a0fe-07193eb12493" class="xr-var-attrs-in" type="checkbox"><label for="attrs-0e301911-3669-4d62-a0fe-07193eb12493" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-c6e54351-6b4f-460b-badb-cb20507b431e" class="xr-var-data-in" type="checkbox"><label for="data-c6e54351-6b4f-460b-badb-cb20507b431e" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>blue</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-a0e0c48b-526e-4374-bb4a-0ebd7957e0b2" class="xr-var-attrs-in" type="checkbox"><label for="attrs-a0e0c48b-526e-4374-bb4a-0ebd7957e0b2" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-93d916d4-455c-4b7f-acc9-106561a6cc18" class="xr-var-data-in" type="checkbox"><label for="data-93d916d4-455c-4b7f-acc9-106561a6cc18" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>nir08</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-1a580436-5f50-477e-acf0-5b7873af1fe9" class="xr-var-attrs-in" type="checkbox"><label for="attrs-1a580436-5f50-477e-acf0-5b7873af1fe9" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-23f2da00-21e6-44c2-803e-eedea7be2451" class="xr-var-data-in" type="checkbox"><label for="data-23f2da00-21e6-44c2-803e-eedea7be2451" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>swir22</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-90994053-2448-4aee-9f08-b0cffd1551db" class="xr-var-attrs-in" type="checkbox"><label for="attrs-90994053-2448-4aee-9f08-b0cffd1551db" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-890aa0a5-82be-4833-9ffa-eeeaf6efe450" class="xr-var-data-in" type="checkbox"><label for="data-890aa0a5-82be-4833-9ffa-eeeaf6efe450" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-83449eb7-2681-4e6b-8a87-306d792bab5f" class="xr-section-summary-in" type="checkbox"><label for="section-83449eb7-2681-4e6b-8a87-306d792bab5f" class="xr-section-summary">Indexes: <span>(2)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-index-name"><div>y</div></div><div class="xr-index-preview">PandasIndex</div><div></div><input id="index-5a89e288-37a0-40ee-a4ea-09dd4070e3b5" class="xr-index-data-in" type="checkbox"><label for="index-5a89e288-37a0-40ee-a4ea-09dd4070e3b5" title="Show/Hide index repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-index-data"><pre>PandasIndex(Index([3799050.0, 3799020.0, 3798990.0, 3798960.0, 3798930.0, 3798900.0,
+    swir22       (y, x) float32 16MB ...</pre><div class="xr-wrap" style="display:none"><div class="xr-header"><div class="xr-obj-type">xarray.Dataset</div></div><ul class="xr-sections"><li class="xr-section-item"><input id="section-b9334ecd-cfd7-4055-8af6-a2fb17d18300" class="xr-section-summary-in" type="checkbox" disabled=""><label for="section-b9334ecd-cfd7-4055-8af6-a2fb17d18300" class="xr-section-summary" title="Expand/collapse section">Dimensions:</label><div class="xr-section-inline-details"><ul class="xr-dim-list"><li><span class="xr-has-index">y</span>: 1418</li><li><span class="xr-has-index">x</span>: 2742</li></ul></div><div class="xr-section-details"></div></li><li class="xr-section-item"><input id="section-73b16f30-f128-4f2e-8cde-f572f5e2c188" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-73b16f30-f128-4f2e-8cde-f572f5e2c188" class="xr-section-summary">Coordinates: <span>(4)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">y</span></div><div class="xr-var-dims">(y)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">3.799e+06 3.799e+06 ... 3.757e+06</div><input id="attrs-7da35528-c65c-4882-95b9-471e7d37f933" class="xr-var-attrs-in" type="checkbox"><label for="attrs-7da35528-c65c-4882-95b9-471e7d37f933" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-49966496-c10d-4d86-b1c8-88fcb958477f" class="xr-var-data-in" type="checkbox"><label for="data-49966496-c10d-4d86-b1c8-88fcb958477f" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>units :</span></dt><dd>metre</dd><dt><span>resolution :</span></dt><dd>-30.0</dd><dt><span>crs :</span></dt><dd>EPSG:32611</dd><dt><span>axis :</span></dt><dd>Y</dd><dt><span>long_name :</span></dt><dd>y coordinate of projection</dd><dt><span>standard_name :</span></dt><dd>projection_y_coordinate</dd></dl></div><div class="xr-var-data"><pre>array([3799050., 3799020., 3798990., ..., 3756600., 3756570., 3756540.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">x</span></div><div class="xr-var-dims">(x)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">3.344e+05 3.344e+05 ... 4.166e+05</div><input id="attrs-d4dd635f-9e3d-46d2-ba0c-018022a70eac" class="xr-var-attrs-in" type="checkbox"><label for="attrs-d4dd635f-9e3d-46d2-ba0c-018022a70eac" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-e1a2cfc0-1af9-4522-b4b0-6d49138dd0a3" class="xr-var-data-in" type="checkbox"><label for="data-e1a2cfc0-1af9-4522-b4b0-6d49138dd0a3" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>units :</span></dt><dd>metre</dd><dt><span>resolution :</span></dt><dd>30.0</dd><dt><span>crs :</span></dt><dd>EPSG:32611</dd><dt><span>axis :</span></dt><dd>X</dd><dt><span>long_name :</span></dt><dd>x coordinate of projection</dd><dt><span>standard_name :</span></dt><dd>projection_x_coordinate</dd></dl></div><div class="xr-var-data"><pre>array([334410., 334440., 334470., ..., 416580., 416610., 416640.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>time</span></div><div class="xr-var-dims">()</div><div class="xr-var-dtype">datetime64[ns]</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-6df84b77-7b0d-4ccf-9adc-4dd0aee42998" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-6df84b77-7b0d-4ccf-9adc-4dd0aee42998" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-e6e0b292-ab83-4c2e-93f9-311e3dd64fa3" class="xr-var-data-in" type="checkbox"><label for="data-e6e0b292-ab83-4c2e-93f9-311e3dd64fa3" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>[1 values with dtype=datetime64[ns]]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>spatial_ref</span></div><div class="xr-var-dims">()</div><div class="xr-var-dtype">int64</div><div class="xr-var-preview xr-preview">0</div><input id="attrs-6cb49635-60b6-4710-bbed-ebca0d59ea27" class="xr-var-attrs-in" type="checkbox"><label for="attrs-6cb49635-60b6-4710-bbed-ebca0d59ea27" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-0cb1ee1d-9844-44f9-a2c3-2ce72b83a936" class="xr-var-data-in" type="checkbox"><label for="data-0cb1ee1d-9844-44f9-a2c3-2ce72b83a936" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>crs_wkt :</span></dt><dd>PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</dd><dt><span>semi_major_axis :</span></dt><dd>6378137.0</dd><dt><span>semi_minor_axis :</span></dt><dd>6356752.314245179</dd><dt><span>inverse_flattening :</span></dt><dd>298.257223563</dd><dt><span>reference_ellipsoid_name :</span></dt><dd>WGS 84</dd><dt><span>longitude_of_prime_meridian :</span></dt><dd>0.0</dd><dt><span>prime_meridian_name :</span></dt><dd>Greenwich</dd><dt><span>geographic_crs_name :</span></dt><dd>WGS 84</dd><dt><span>horizontal_datum_name :</span></dt><dd>World Geodetic System 1984</dd><dt><span>projected_crs_name :</span></dt><dd>WGS 84 / UTM zone 11N</dd><dt><span>grid_mapping_name :</span></dt><dd>transverse_mercator</dd><dt><span>latitude_of_projection_origin :</span></dt><dd>0.0</dd><dt><span>longitude_of_central_meridian :</span></dt><dd>-117.0</dd><dt><span>false_easting :</span></dt><dd>500000.0</dd><dt><span>false_northing :</span></dt><dd>0.0</dd><dt><span>scale_factor_at_central_meridian :</span></dt><dd>0.9996</dd><dt><span>spatial_ref :</span></dt><dd>PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</dd></dl></div><div class="xr-var-data"><pre>array(0)</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-f5c13ed1-30fe-4bfc-b6f8-1c44c1f5606e" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-f5c13ed1-30fe-4bfc-b6f8-1c44c1f5606e" class="xr-section-summary">Data variables: <span>(5)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span>red</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-27ebafb0-8e11-4949-9f0f-c8cb8957511b" class="xr-var-attrs-in" type="checkbox"><label for="attrs-27ebafb0-8e11-4949-9f0f-c8cb8957511b" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-8b6c3582-def7-4d00-b247-b35a9f10a8a4" class="xr-var-data-in" type="checkbox"><label for="data-8b6c3582-def7-4d00-b247-b35a9f10a8a4" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>green</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-77a8caaf-5fd4-4d58-84a5-68847990cd41" class="xr-var-attrs-in" type="checkbox"><label for="attrs-77a8caaf-5fd4-4d58-84a5-68847990cd41" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-b3b0c312-59ca-4ff3-afe9-22329a27284d" class="xr-var-data-in" type="checkbox"><label for="data-b3b0c312-59ca-4ff3-afe9-22329a27284d" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>blue</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-c7550932-1e07-4871-8350-d872dc864282" class="xr-var-attrs-in" type="checkbox"><label for="attrs-c7550932-1e07-4871-8350-d872dc864282" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-9f5b00f2-9972-42fc-97a2-20b3b2aadd51" class="xr-var-data-in" type="checkbox"><label for="data-9f5b00f2-9972-42fc-97a2-20b3b2aadd51" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>nir08</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-70ae82c3-c1ad-4406-afc0-868f519d13fb" class="xr-var-attrs-in" type="checkbox"><label for="attrs-70ae82c3-c1ad-4406-afc0-868f519d13fb" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-9971c37e-9f42-438f-9de2-722efdc34805" class="xr-var-data-in" type="checkbox"><label for="data-9971c37e-9f42-438f-9de2-722efdc34805" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>swir22</span></div><div class="xr-var-dims">(y, x)</div><div class="xr-var-dtype">float32</div><div class="xr-var-preview xr-preview">...</div><input id="attrs-86cc5930-642f-46ec-bd91-d667f5d33397" class="xr-var-attrs-in" type="checkbox"><label for="attrs-86cc5930-642f-46ec-bd91-d667f5d33397" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-669694fd-4490-4dca-a519-83318e6ee148" class="xr-var-data-in" type="checkbox"><label for="data-669694fd-4490-4dca-a519-83318e6ee148" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>grid_mapping :</span></dt><dd>spatial_ref</dd></dl></div><div class="xr-var-data"><pre>[3888156 values with dtype=float32]</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-fcebefe9-49f3-4d87-86f1-56d8641bb83a" class="xr-section-summary-in" type="checkbox"><label for="section-fcebefe9-49f3-4d87-86f1-56d8641bb83a" class="xr-section-summary">Indexes: <span>(2)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-index-name"><div>y</div></div><div class="xr-index-preview">PandasIndex</div><div></div><input id="index-faaa2c1b-b785-4429-8443-154c46ddb808" class="xr-index-data-in" type="checkbox"><label for="index-faaa2c1b-b785-4429-8443-154c46ddb808" title="Show/Hide index repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-index-data"><pre>PandasIndex(Index([3799050.0, 3799020.0, 3798990.0, 3798960.0, 3798930.0, 3798900.0,
        3798870.0, 3798840.0, 3798810.0, 3798780.0,
        ...
        3756810.0, 3756780.0, 3756750.0, 3756720.0, 3756690.0, 3756660.0,
        3756630.0, 3756600.0, 3756570.0, 3756540.0],
-      dtype='float64', name='y', length=1418))</pre></div></li><li class="xr-var-item"><div class="xr-index-name"><div>x</div></div><div class="xr-index-preview">PandasIndex</div><div></div><input id="index-ffbb3315-243c-4930-9f30-b4cb93da608e" class="xr-index-data-in" type="checkbox"><label for="index-ffbb3315-243c-4930-9f30-b4cb93da608e" title="Show/Hide index repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-index-data"><pre>PandasIndex(Index([334410.0, 334440.0, 334470.0, 334500.0, 334530.0, 334560.0, 334590.0,
+      dtype='float64', name='y', length=1418))</pre></div></li><li class="xr-var-item"><div class="xr-index-name"><div>x</div></div><div class="xr-index-preview">PandasIndex</div><div></div><input id="index-dfa50ea6-0e63-4238-b591-056ce165b14b" class="xr-index-data-in" type="checkbox"><label for="index-dfa50ea6-0e63-4238-b591-056ce165b14b" title="Show/Hide index repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-index-data"><pre>PandasIndex(Index([334410.0, 334440.0, 334470.0, 334500.0, 334530.0, 334560.0, 334590.0,
        334620.0, 334650.0, 334680.0,
        ...
        416370.0, 416400.0, 416430.0, 416460.0, 416490.0, 416520.0, 416550.0,
        416580.0, 416610.0, 416640.0],
-      dtype='float64', name='x', length=2742))</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-7fce86c0-cb23-4377-9bfe-b7000a48b529" class="xr-section-summary-in" type="checkbox" disabled=""><label for="section-7fce86c0-cb23-4377-9bfe-b7000a48b529" class="xr-section-summary" title="Expand/collapse section">Attributes: <span>(0)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><dl class="xr-attrs"></dl></div></li></ul></div></div>
+      dtype='float64', name='x', length=2742))</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-dcd73ef6-2c57-48c7-b954-978fc65a8bd5" class="xr-section-summary-in" type="checkbox" disabled=""><label for="section-dcd73ef6-2c57-48c7-b954-978fc65a8bd5" class="xr-section-summary" title="Expand/collapse section">Attributes: <span>(0)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><dl class="xr-attrs"></dl></div></li></ul></div></div>
 </div>
 </div>
+<p>Then we check the CRS again to see if setting it worked.</p>
+<div id="65cc477f" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check that setting the CRS worked</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>EPSG:32611</code></pre>
+</div>
+</div>
+<p>Setting the CRS worked, and the data is in WGS 84 / UTM zone 11N (EPSG:32611), a projected CRS measured in meters.</p>
 </section>
 <section id="true-color-image" class="level3">
 <h3 class="anchored" data-anchor-id="true-color-image">True color image</h3>
-<p>A true color image uses the red, green and blue bands to show the scene roughly the way our eyes would see it. Plotting these bands directly gives a completely white image because the actual reflectance values in each band are far above the 0-1 range <code>imshow()</code> expects, so they get clipped to full brightness. There are also NaN values in the blue and green bands, which cause a warning. We correct for both of those issues by rescaling the reflectance values to fit in the 0-1 scale with <code>robust=True</code> and by giving the NaN values a value of 0, which makes those spots completely dark.</p>
-<div id="2093e759" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># true color image</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].fillna(<span class="dv">0</span>).to_dataarray().plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># update axes</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'True Color Image of Palisades and Eaton Fires'</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Easting (m)'</span>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Northing (m)'</span>)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A true color image uses the red, green and blue bands to show the scene roughly the way our eyes would see it. Our first attempt plots these bands directly.</p>
+<div id="ae12adf5" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># first attempt at plotting true color image</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].to_dataarray().plot.imshow()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="eaton_palisades_blog_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="eaton_palisades_blog_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>First attempt at a true color image, plotted without rescaling.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The image is completely white because the actual reflectance values in each band are far above the 0-1 range <code>imshow()</code> expects, so they get clipped to full brightness. Plotting also gives a warning, so we check each band for NaN values.</p>
+<div id="7dae14f1" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check each band for NaN values</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Red band has NaN values: </span><span class="sc">{</span>landsat[<span class="st">'red'</span>]<span class="sc">.</span>isnull()<span class="sc">.</span><span class="bu">any</span>()<span class="sc">.</span>item()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Green band has NaN values: </span><span class="sc">{</span>landsat[<span class="st">'green'</span>]<span class="sc">.</span>isnull()<span class="sc">.</span><span class="bu">any</span>()<span class="sc">.</span>item()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Blue band has NaN values: </span><span class="sc">{</span>landsat[<span class="st">'blue'</span>]<span class="sc">.</span>isnull()<span class="sc">.</span><span class="bu">any</span>()<span class="sc">.</span>item()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Red band has NaN values: False
+Green band has NaN values: True
+Blue band has NaN values: True</code></pre>
+</div>
+</div>
+<p>The blue and green bands have NaN values, which cause the warning, while the red band doesn’t. We correct for both of those issues by rescaling the reflectance values to fit in the 0-1 scale with <code>robust=True</code> and by giving the NaN values a value of 0, which makes those spots completely dark.</p>
+<div id="76aecad9" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># true color image</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].fillna(<span class="dv">0</span>).to_dataarray().plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># update axes</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'True Color Image of Palisades and Eaton Fires'</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Easting (m)'</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Northing (m)'</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="eaton_palisades_blog_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
 <figcaption>True color image of the Palisades and Eaton fire area, February 23, 2025.</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>In true color, the burn scars are hard to pick out from the land around them.</p>
+<p>In true color, the burn scars are hard to pick out from the land around them. For this reason it would be relevant to visualize the burn scars in false color to better highlight them.</p>
 </section>
 <section id="false-color-image" class="level3">
 <h3 class="anchored" data-anchor-id="false-color-image">False color image</h3>
 <p>A false color image shows bands our eyes can’t see by displaying them in visible colors. Here, shortwave infrared is assigned to the red channel, near infrared is assigned to the green channel, and red is assigned to the blue channel. This false color setup is meant to highlight newly burned land. Healthy vegetation reflects a lot of near infrared and appears green, while burned land reflects less near infrared and more shortwave infrared, so it appears reddish-brown.</p>
-<div id="bb25def0" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># select false color bands</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>false_col_img <span class="op">=</span> landsat[[<span class="st">'swir22'</span>, <span class="st">'nir08'</span>, <span class="st">'red'</span>]].fillna(<span class="dv">0</span>).to_dataarray()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="2cd91ac3" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># select false color bands</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>false_col_img <span class="op">=</span> landsat[[<span class="st">'swir22'</span>, <span class="st">'nir08'</span>, <span class="st">'red'</span>]].fillna(<span class="dv">0</span>).to_dataarray()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="mapping-the-burn-scars" class="level3">
 <h3 class="anchored" data-anchor-id="mapping-the-burn-scars">Mapping the burn scars</h3>
 <p>To map the perimeters on top of the image, their CRSs need to match. We want to preserve the raster’s CRS so its pixels stay untouched, which means reprojecting the perimeters to match the Landsat data.</p>
-<div id="00cf1726" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reproject perimeters to the Landsat CRS</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>eaton_perimeter <span class="op">=</span> eaton_perimeter.to_crs(landsat.rio.crs)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pali_perimeter <span class="op">=</span> pali_perimeter.to_crs(landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="213ac035" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reproject perimeters to the Landsat CRS</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>eaton_perimeter <span class="op">=</span> eaton_perimeter.to_crs(landsat.rio.crs)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>pali_perimeter <span class="op">=</span> pali_perimeter.to_crs(landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="faa9daf0" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize plot and add raster and vector data</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>false_col_img.plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>eaton_perimeter.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">'red'</span>, label<span class="op">=</span><span class="st">'Eaton Fire'</span>)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>pali_perimeter.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">'orange'</span>, label<span class="op">=</span><span class="st">'Palisades Fire'</span>)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># update axes</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'False Color Image (Shortwave Infrared, Near Infrared, Red) </span><span class="ch">\n</span><span class="st">of Palisades and Eaton Fires'</span>)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Easting (m)'</span>)</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Northing (m)'</span>)</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># label fires</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">340000</span>, <span class="dv">3780000</span>, <span class="st">'Palisades Fire Burn Area'</span>, color<span class="op">=</span><span class="st">'black'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">385000</span>, <span class="dv">3790000</span>, <span class="st">'Eaton Fire Burn Area'</span>, color<span class="op">=</span><span class="st">'black'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># add legend</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="e1489a0f" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize plot and add raster and vector data</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>false_col_img.plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>eaton_perimeter.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">'red'</span>, label<span class="op">=</span><span class="st">'Eaton Fire'</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>pali_perimeter.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">'orange'</span>, label<span class="op">=</span><span class="st">'Palisades Fire'</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co"># update axes</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'False Color Image (Shortwave Infrared, Near Infrared, Red) </span><span class="ch">\n</span><span class="st">of Palisades and Eaton Fires'</span>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Easting (m)'</span>)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Northing (m)'</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co"># label fires</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">340000</span>, <span class="dv">3780000</span>, <span class="st">'Palisades Fire Burn Area'</span>, color<span class="op">=</span><span class="st">'black'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">385000</span>, <span class="dv">3790000</span>, <span class="st">'Eaton Fire Burn Area'</span>, color<span class="op">=</span><span class="st">'black'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co"># add legend</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="eaton_palisades_blog_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="eaton_palisades_blog_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
 <figcaption>False color image (shortwave infrared, near infrared, red) of the Palisades and Eaton fire scars, February 23, 2025, with fire perimeters outlined.</figcaption>
 </figure>
 </div>
@@ -765,93 +890,366 @@ Data variables:
 <p>The figure above is a false color image of the Eaton and Palisades fire scars with their perimeters outlined. The reddish-brown areas inside both perimeters are the burn scars. Particularly interesting is the green inside the fire perimeters, which suggests certain areas/pockets may have not been burned or less severely burned while the fire burned around them. The image shows us where the land burned. In the second analysis, we look at what was on the ground in those areas before the fires.</p>
 </section>
 </section>
-<section id="part-2-what-was-on-the-ground-before-the-fires" class="level2">
-<h2 class="anchored" data-anchor-id="part-2-what-was-on-the-ground-before-the-fires">Part 2: What Was on the Ground Before the Fires</h2>
+<section id="part-2-land-cover-analysis" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="part-2-land-cover-analysis">Part 2: Land Cover Analysis</h2>
 <section id="finding-the-land-cover-map" class="level3">
 <h3 class="anchored" data-anchor-id="finding-the-land-cover-map">Finding the land cover map</h3>
-<p>Land cover tells us what was on the ground in a given spot, such as trees or buildings. We use a land cover map from Impact Observatory, Microsoft and Esri that labels every 10 m x 10 m pixel with one of nine land cover types. The map is hosted on the Microsoft Planetary Computer, an online catalog of environmental data that we can search by location and year.</p>
+<p>Land cover tells us what was on the ground in a given spot, such as trees or buildings. We use a land cover map from Impact Observatory, Microsoft, and Esri that labels every 10 m x 10 m pixel with one of nine land cover types. The map is hosted on the Microsoft Planetary Computer, an online catalog of environmental data that we can search by location and year.</p>
 <p>We search by location with a bounding box which is the smallest rectangle that fits around both fires. The catalog only accepts latitude and longitude (EPSG:4326), and since our perimeters were converted to meters in Part 1, we convert them back before getting the box.</p>
-<div id="396e6822" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bounding box around both fires, in EPSG:4326</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fires_bbox <span class="op">=</span> <span class="bu">list</span>(pd.concat([eaton_perimeter, pali_perimeter])</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                  .to_crs(<span class="st">'epsg:4326'</span>)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                  .total_bounds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="4456cc34" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bounding box around both fires, in EPSG:4326</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fires_bbox <span class="op">=</span> <span class="bu">list</span>(pd.concat([eaton_perimeter, pali_perimeter])</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                  .to_crs(<span class="st">'epsg:4326'</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>                  .total_bounds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>We use 2023 for the year since it’s the most recent map available before the January 2025 fires.</p>
-<div id="98916a42" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># open MPC data catalog</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>catalog <span class="op">=</span> pystac_client.Client.<span class="bu">open</span>(</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://planetarycomputer.microsoft.com/api/stac/v1"</span>,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    modifier<span class="op">=</span>planetary_computer.sign_inplace,</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># search for the 2023 land cover map over both fires</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> catalog.search(collections<span class="op">=</span>[<span class="st">'io-lulc-annual-v02'</span>],</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                        bbox<span class="op">=</span>fires_bbox,</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                        datetime<span class="op">=</span><span class="st">'2023'</span>)</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>items <span class="op">=</span> search.item_collection()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="e22b309e" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># open MPC data catalog</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>catalog <span class="op">=</span> pystac_client.Client.<span class="bu">open</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://planetarycomputer.microsoft.com/api/stac/v1"</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    modifier<span class="op">=</span>planetary_computer.sign_inplace,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># search for the 2023 land cover map over both fires</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> catalog.search(collections<span class="op">=</span>[<span class="st">'io-lulc-annual-v02'</span>],</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>                        bbox<span class="op">=</span>fires_bbox,</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>                        datetime<span class="op">=</span><span class="st">'2023'</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>items <span class="op">=</span> search.item_collection()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The search returns both the 2023 and 2022 maps. Each map runs from January 1 to January 1 of the next year, so the 2022 map technically ends in 2023 and matches our search too. We keep the 2023 map (named 11S-2023), and since both fires sit in the same section of the map (11S), this one map covers both of them. It opens with a band dimension, which is meant for images with several layers like the Landsat bands in Part 1. This map only has one layer, so we drop the band to make the data simpler to work with.</p>
-<div id="562370ab" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># keep the 2023 map</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>item <span class="op">=</span> [i <span class="cf">for</span> i <span class="kw">in</span> items <span class="cf">if</span> i.<span class="bu">id</span> <span class="op">==</span> <span class="st">'11S-2023'</span>][<span class="dv">0</span>]</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># open the raster and drop the single-value band dimension</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>lulc <span class="op">=</span> rioxr.open_rasterio(item.assets[<span class="st">'data'</span>].href).squeeze(<span class="st">'band'</span>, drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="32759193" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># keep the 2023 map</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>item <span class="op">=</span> [i <span class="cf">for</span> i <span class="kw">in</span> items <span class="cf">if</span> i.<span class="bu">id</span> <span class="op">==</span> <span class="st">'11S-2023'</span>][<span class="dv">0</span>]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># open the raster and drop the single-value band dimension</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>lulc <span class="op">=</span> rioxr.open_rasterio(item.assets[<span class="st">'data'</span>].href).squeeze(<span class="st">'band'</span>, drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The map stores each land cover type as a number (for example, 2 is trees and 7 is built area). We also load a table that matches each number to its land cover type and official color.</p>
-<div id="81f4c1e1" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># land cover class codes, names and colors</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> pd.read_csv(os.path.join(<span class="st">'data'</span>, <span class="st">'io-lulc-9-class-labels.csv'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="a9427415" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># land cover class codes, names and colors</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> pd.read_csv(os.path.join(<span class="st">'data'</span>, <span class="st">'io-lulc-9-class-labels.csv'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="clipping-to-the-fire-perimeters" class="level3">
 <h3 class="anchored" data-anchor-id="clipping-to-the-fire-perimeters">Clipping to the fire perimeters</h3>
 <p>The land cover map uses the same CRS as the Landsat data, and our perimeters already match it from Part 1.</p>
 <p>The map is massive at about 89,000 by 57,000 pixels, and we only need what’s inside each fire perimeter. Clipping straight to a fire’s exact outline is slow on a map this large. To speed it up, we first cut the map down to the rectangle around the fire, then cut that smaller piece to the exact outline. Anything outside the outline is set to 0, which this map uses for “No Data”.</p>
-<div id="6acb5bec" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># clip to each fire's bounding box, then to its perimeter</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>eaton_lulc <span class="op">=</span> (lulc.rio.clip_box(<span class="op">*</span>eaton_perimeter.total_bounds)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>              .rio.clip(eaton_perimeter.geometry))</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>pali_lulc <span class="op">=</span> (lulc.rio.clip_box(<span class="op">*</span>pali_perimeter.total_bounds)</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>             .rio.clip(pali_perimeter.geometry))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="ff4f70da" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># clip to each fire's bounding box, then to its perimeter</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>eaton_lulc <span class="op">=</span> (lulc.rio.clip_box(<span class="op">*</span>eaton_perimeter.total_bounds)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>              .rio.clip(eaton_perimeter.geometry))</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>pali_lulc <span class="op">=</span> (lulc.rio.clip_box(<span class="op">*</span>pali_perimeter.total_bounds)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>             .rio.clip(pali_perimeter.geometry))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="mapping-land-cover" class="level3">
+<section id="mapping-land-cover" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="mapping-land-cover">Mapping land cover</h3>
 <p>The numbers in this map are labels for land cover types (2 is trees and 7 is built area) and have no order to them. A light-to-dark color scale would make them look ordered, which is why each land cover type gets its own official color and a legend entry.</p>
-<div id="22167d85" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># classes present in either fire, excluding No Data</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>codes_present <span class="op">=</span> np.union1d(np.unique(eaton_lulc), np.unique(pali_lulc))</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>present <span class="op">=</span> labels[labels[<span class="st">'code'</span>].isin(codes_present) <span class="op">&amp;</span> (labels[<span class="st">'code'</span>] <span class="op">!=</span> <span class="dv">0</span>)]</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># one legend entry per class</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>legend_entries <span class="op">=</span> [mpatches.Patch(color<span class="op">=</span>color, label<span class="op">=</span>name)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> color, name <span class="kw">in</span> <span class="bu">zip</span>(present[<span class="st">'color'</span>], present[<span class="st">'class_label'</span>])]</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot both fires side by side</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">5</span>))</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, clip, name <span class="kw">in</span> <span class="bu">zip</span>(axes, [eaton_lulc, pali_lulc], [<span class="st">'Eaton Fire'</span>, <span class="st">'Palisades Fire'</span>]):</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    clip.plot(ax<span class="op">=</span>ax,</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>              levels<span class="op">=</span><span class="bu">list</span>(labels[<span class="st">'code'</span>]) <span class="op">+</span> [<span class="dv">12</span>],</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>              colors<span class="op">=</span><span class="bu">list</span>(labels[<span class="st">'color'</span>]),</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>              add_colorbar<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    ax.set_title(name)</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">'off'</span>)</span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>fig.legend(handles<span class="op">=</span>legend_entries, loc<span class="op">=</span><span class="st">'center right'</span>)</span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">'Land cover within the fire perimeters (2023)'</span>)</span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="eaton_palisades_blog_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
+<div id="86815266" class="cell page-columns page-full" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># classes present in either fire, excluding No Data</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>codes_present <span class="op">=</span> np.union1d(np.unique(eaton_lulc), np.unique(pali_lulc))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>present <span class="op">=</span> labels[labels[<span class="st">'code'</span>].isin(codes_present) <span class="op">&amp;</span> (labels[<span class="st">'code'</span>] <span class="op">!=</span> <span class="dv">0</span>)]</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co"># one legend entry per class</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>legend_entries <span class="op">=</span> [mpatches.Patch(color<span class="op">=</span>color, label<span class="op">=</span>name)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> color, name <span class="kw">in</span> <span class="bu">zip</span>(present[<span class="st">'color'</span>], present[<span class="st">'class_label'</span>])]</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot both fires side by side</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">5</span>))</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, clip, name <span class="kw">in</span> <span class="bu">zip</span>(axes, [eaton_lulc, pali_lulc], [<span class="st">'Eaton Fire'</span>, <span class="st">'Palisades Fire'</span>]):</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    clip.plot(ax<span class="op">=</span>ax,</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>              levels<span class="op">=</span><span class="bu">list</span>(labels[<span class="st">'code'</span>]) <span class="op">+</span> [<span class="dv">12</span>],</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>              colors<span class="op">=</span><span class="bu">list</span>(labels[<span class="st">'color'</span>]),</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>              add_colorbar<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>    ax.set_title(name)</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">'off'</span>)</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>fig.legend(handles<span class="op">=</span>legend_entries, loc<span class="op">=</span><span class="st">'center left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>,<span class="fl">0.5</span>))</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">'Land cover within the fire perimeters (2023)'</span>)</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display page-columns page-full">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p class="page-columns page-full"><img src="eaton_palisades_blog_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img column-page"></p>
 <figcaption>Land cover within the Eaton and Palisades fire perimeters, 2023.</figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p>These two maps show the land cover within the Eaton and Palisades Fire perimeters, with each type represented by a different color. The land cover data is from 2023, prior to the fires in January 2025. For visualization purposes, each map was made to be approximately the same size, but the Eaton Fire perimeter is much smaller than the Palisades Fire perimeter.</p>
+<p>In both maps, the built areas are concentrated in the southern regions of the fire perimeters, with considerable amounts of rangeland and trees immediately adjacent to them. The rangeland and trees could have provided ‘fuel’ for the fires to spread quickly. Given that these fires started in the mountains, it appears that these communities were at a disadvantage due to their proximity to large areas of natural vegetation. There is also very little water, cropland, or bare ground within the perimeters. Something important to note is that not everywhere within the perimeters burned; some pockets may have remained untouched or burned less severely, as we saw in Part 1. An interesting next step would be to determine which land cover types went unburned or experienced less severe burning.</p>
+</section>
+<section id="land-cover-statistics" class="level3">
+<h3 class="anchored" data-anchor-id="land-cover-statistics">Land cover statistics</h3>
+<p>The maps give us a picture of where each land cover type is. To know how much of each fire perimeter each type covers we can count the pixels in each land cover class. Both fires sit in the same map from earlier, so the same raster covers both of them and we can run the same steps on each fire.</p>
+<p>Since the steps are the same for both fires we can put them in a function to be more efficient. The function:</p>
+<ol type="1">
+<li>counts the pixels per class with <code>np.unique()</code></li>
+<li>matches each code to its class name using <code>labels</code></li>
+<li>and then calculates the percentage of the perimeter each class covers.</li>
+</ol>
+<p>Pixels with a value of 0 are outside the perimeter (No Data), so we should drop them before counting the total number of pixels.</p>
+<div id="355b9dd4" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> land_cover_stats(lulc_clip):</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># number of pixels per class code</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    codes, counts <span class="op">=</span> np.unique(lulc_clip.values, return_counts<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    pix_counts <span class="op">=</span> pd.DataFrame({<span class="st">'code'</span>: codes, <span class="st">'count'</span>: counts})</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># drop No Data pixels outside the perimeter</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    pix_counts <span class="op">=</span> pix_counts[pix_counts[<span class="st">'code'</span>] <span class="op">!=</span> <span class="dv">0</span>]</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># add class names (and colors for plotting)</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    classes <span class="op">=</span> pix_counts.merge(labels, on<span class="op">=</span><span class="st">'code'</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># percentage of the perimeter covered by each class, largest first</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    total_pixels <span class="op">=</span> classes[<span class="st">'count'</span>].<span class="bu">sum</span>()</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    classes[<span class="st">'percentage'</span>] <span class="op">=</span> classes[<span class="st">'count'</span>] <span class="op">/</span> total_pixels <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> classes.sort_values(<span class="st">'percentage'</span>, ascending<span class="op">=</span><span class="va">False</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="331e9f11" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># land cover statistics for each fire</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>eaton_classes <span class="op">=</span> land_cover_stats(eaton_lulc)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>pali_classes <span class="op">=</span> land_cover_stats(pali_lulc)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Eaton Fire'</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>display(eaton_classes[[<span class="st">'code'</span>, <span class="st">'class_label'</span>, <span class="st">'count'</span>, <span class="st">'percentage'</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Palisades Fire'</span>)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>display(pali_classes[[<span class="st">'code'</span>, <span class="st">'class_label'</span>, <span class="st">'count'</span>, <span class="st">'percentage'</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Eaton Fire</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">code</th>
+<th data-quarto-table-cell-role="th">class_label</th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>11</td>
+<td>Rangeland</td>
+<td>276882</td>
+<td>48.70</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>Trees</td>
+<td>155876</td>
+<td>27.41</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>7</td>
+<td>Built area</td>
+<td>130282</td>
+<td>22.91</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>8</td>
+<td>Bare ground</td>
+<td>5328</td>
+<td>0.94</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>1</td>
+<td>Water</td>
+<td>210</td>
+<td>0.04</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>5</td>
+<td>Crops</td>
+<td>4</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Palisades Fire</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">code</th>
+<th data-quarto-table-cell-role="th">class_label</th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>11</td>
+<td>Rangeland</td>
+<td>472996</td>
+<td>49.23</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>Trees</td>
+<td>286835</td>
+<td>29.85</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>7</td>
+<td>Built area</td>
+<td>199639</td>
+<td>20.78</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>1</td>
+<td>Water</td>
+<td>1194</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>8</td>
+<td>Bare ground</td>
+<td>119</td>
+<td>0.01</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>5</td>
+<td>Crops</td>
+<td>95</td>
+<td>0.01</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Each table lists the land cover classes inside the perimeter from the largest share to the smallest. In both fires, rangeland is the largest class, followed by trees and then built area. The remaining classes (bare ground, water, and crops) each cover less than 1% of either perimeter, and crops only shows up as a handful of pixels.</p>
+</section>
+<section id="built-area" class="level3">
+<h3 class="anchored" data-anchor-id="built-area">Built area</h3>
+<p>Next we need to calculate how much of each perimeter was built area (code 7). Each pixel covers 10 m x 10 m, which is 100 m² or 0.0001 km², so multiplying the number of built area pixels by that gives the built area in km².</p>
+<div id="cb8873be" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># area of one 10 m x 10 m pixel in km²</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>pixel_area_km2 <span class="op">=</span> (<span class="dv">10</span> <span class="op">*</span> <span class="dv">10</span>) <span class="op">/</span> <span class="fl">1e6</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="co"># built area rows (code 7) for each fire</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>eaton_built <span class="op">=</span> eaton_classes[eaton_classes[<span class="st">'code'</span>] <span class="op">==</span> <span class="dv">7</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>pali_built <span class="op">=</span> pali_classes[pali_classes[<span class="st">'code'</span>] <span class="op">==</span> <span class="dv">7</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co"># built area in km² and as a percentage of the perimeter</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>eaton_built_km2 <span class="op">=</span> <span class="bu">round</span>(eaton_built[<span class="st">'count'</span>] <span class="op">*</span> pixel_area_km2, <span class="dv">2</span>)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>pali_built_km2 <span class="op">=</span> <span class="bu">round</span>(pali_built[<span class="st">'count'</span>] <span class="op">*</span> pixel_area_km2, <span class="dv">2</span>)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>eaton_built_pct <span class="op">=</span> <span class="bu">round</span>(eaton_built[<span class="st">'percentage'</span>], <span class="dv">1</span>)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>pali_built_pct <span class="op">=</span> <span class="bu">round</span>(pali_built[<span class="st">'percentage'</span>], <span class="dv">1</span>)</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton Fire built area: </span><span class="sc">{</span>eaton_built_km2<span class="sc">}</span><span class="ss"> km² (</span><span class="sc">{</span>eaton_built_pct<span class="sc">}</span><span class="ss">%)'</span>)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades Fire built area: </span><span class="sc">{</span>pali_built_km2<span class="sc">}</span><span class="ss"> km² (</span><span class="sc">{</span>pali_built_pct<span class="sc">}</span><span class="ss">%)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Eaton Fire built area: 13.03 km² (22.9%)
+Palisades Fire built area: 19.96 km² (20.8%)</code></pre>
+</div>
+</div>
+<p>Built area covered 13.03 km² of the Eaton Fire perimeter, which is 22.9% of it, and 19.96 km² of the Palisades Fire perimeter, which is 20.8%. The Palisades Fire had more built area in total because its perimeter is larger, but the Eaton Fire had a slightly larger share of its perimeter as built area.</p>
+</section>
+<section id="comparing-the-two-fires" class="level3">
+<h3 class="anchored" data-anchor-id="comparing-the-two-fires">Comparing the two fires</h3>
+<p>To compare the land cover in the two fires, we plot the classes that cover more than 1% of each perimeter, with the largest class at the top.</p>
+<div id="d5174aa3" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, classes, name <span class="kw">in</span> <span class="bu">zip</span>(axes, [eaton_classes, pali_classes], [<span class="st">'Eaton Fire'</span>, <span class="st">'Palisades Fire'</span>]):</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># keep classes covering more than 1% of the perimeter</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    over_1 <span class="op">=</span> classes[classes[<span class="st">'percentage'</span>] <span class="op">&gt;</span> <span class="dv">1</span>]</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    ax.barh(over_1[<span class="st">'class_label'</span>], over_1[<span class="st">'percentage'</span>], color<span class="op">=</span>over_1[<span class="st">'color'</span>])</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># largest class at the top</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    ax.invert_yaxis()</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    ax.set_title(name)</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'Percentage of perimeter (%)'</span>)</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">'Land cover within the fire perimeters (2023)'</span>)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="eaton_palisades_blog_files/figure-html/cell-25-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Percentage of the Eaton and Palisades fire perimeters covered by each land cover class (classes above 1%), based on 2023 land cover data.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two fires had a very similar mix of land cover. Rangeland covered about half of each perimeter (48.7% for the Eaton Fire and 49.2% for the Palisades Fire), followed by trees (27.4% and 29.9%) and built area (22.9% and 20.8%). Together, these three classes make up over 99% of both perimeters, which is why they are the only classes above 1% in the bar plots.</p>
+</section>
+<section id="checking-the-areas" class="level3">
+<h3 class="anchored" data-anchor-id="checking-the-areas">Checking the areas</h3>
+<p>As a check, the total area of the land cover pixels should be close to the area of each fire perimeter. Our perimeters are still in the projected CRS from Part 1, which is measured in meters, so their area comes out in m² and we can divide by 1,000,000 to get km².</p>
+<div id="0815bad6" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># total area of the land cover pixels in km²</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>eaton_pixels_km2 <span class="op">=</span> <span class="bu">round</span>(eaton_classes[<span class="st">'count'</span>].<span class="bu">sum</span>() <span class="op">*</span> pixel_area_km2, <span class="dv">2</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>pali_pixels_km2 <span class="op">=</span> <span class="bu">round</span>(pali_classes[<span class="st">'count'</span>].<span class="bu">sum</span>() <span class="op">*</span> pixel_area_km2, <span class="dv">2</span>)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co"># area of each fire perimeter in km²</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>eaton_perimeter_km2 <span class="op">=</span> <span class="bu">round</span>(eaton_perimeter.area.<span class="bu">sum</span>() <span class="op">/</span> <span class="fl">1e6</span>, <span class="dv">2</span>)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>pali_perimeter_km2 <span class="op">=</span> <span class="bu">round</span>(pali_perimeter.area.<span class="bu">sum</span>() <span class="op">/</span> <span class="fl">1e6</span>, <span class="dv">2</span>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton Fire land cover pixels: </span><span class="sc">{</span>eaton_pixels_km2<span class="sc">}</span><span class="ss"> km²'</span>)</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Eaton Fire perimeter: </span><span class="sc">{</span>eaton_perimeter_km2<span class="sc">}</span><span class="ss"> km²'</span>)</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades Fire land cover pixels: </span><span class="sc">{</span>pali_pixels_km2<span class="sc">}</span><span class="ss"> km²'</span>)</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Palisades Fire perimeter: </span><span class="sc">{</span>pali_perimeter_km2<span class="sc">}</span><span class="ss"> km²'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Eaton Fire land cover pixels: 56.86 km²
+Eaton Fire perimeter: 56.86 km²
+
+Palisades Fire land cover pixels: 96.09 km²
+Palisades Fire perimeter: 97.31 km²</code></pre>
+</div>
+</div>
+<p>For the Eaton Fire, the land cover pixels and the perimeter both come out to 56.86 km², so the pixel counts cover the whole perimeter. For the Palisades Fire, the land cover pixels add up to 96.09 km² compared to a perimeter area of 97.31 km², which is 1.22 km² short, or about 1% of the perimeter. Both are close enough that the percentages above describe the land cover within both perimeters well.</p>
+</section>
+<section id="reflection-questions" class="level3">
+<h3 class="anchored" data-anchor-id="reflection-questions">Reflection Questions</h3>
+<p>To top off this analysis it’s worth reflecting on some key questions that will have an effect on how we interpret our results:</p>
+<ol type="1">
+<li>Almost a quarter of the Eaton Fire perimeter was built area. What does this tell you about where this fire burned?</li>
+</ol>
+<p>It tells us that a good portion of this fire likely burned in neighborhoods as well as wildland. As we saw in the maps, the built area sits along the southern edge of the perimeter right next to rangeland and trees, so the fire likely moved from the natural areas into the neighborhoods.</p>
+<ol start="2" type="1">
+<li>The land cover map is from 2023 and the fires burned in January 2025. Is the map close enough to describe what was on the ground before the fires? What could have changed in between?</li>
+</ol>
+<p>The map is likely close enough, since it is only one to two years older than the fires and most land cover doesn’t change much in that time. Still, some things could have changed in between. Built area could have expanded with new construction, so our analysis may undercount how much built area was affected in these fires. Another change that could’ve occurred is nature itself changing, such as more trees being planted by humans or growing naturally.</p>
+<ol start="3" type="1">
+<li><em>Rangeland</em> covers about half of both perimeters. Read its description in the <a href="https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02">dataset’s documentation</a>. What kinds of vegetation does it group together? Why could this matter when we talk about fire?</li>
+</ol>
+<p>It groups together grasses and shrubs (scrub) with little to no tree cover, which used to be two separate classes in this dataset. This matters because fire thrives on this type of vegetation, especially when it’s dry, but grasses and shrubs burn differently. Dry grass lets a fire spread quickly, while dense shrubs like the chaparral common in Southern California burn hotter and longer. Since rangeland lumps them together, we can’t tell how much of each perimeter was grass versus shrubland.</p>
+<ol start="4" type="1">
+<li>Land cover within the perimeter tells us what was there, not what burned or how badly. What other data would you need to know how many buildings were destroyed, or how severely the vegetation burned?</li>
+</ol>
+<p>For how severely the vegetation burned, we’d need satellite imagery from right before the fires to compare with imagery from after. Comparing the near infrared and shortwave infrared bands before and after (the same bands we used in Part 1) shows how much each area changed, which is how burn severity is usually measured. For how many buildings were destroyed, we’d need data collected on a more local scale, like CAL FIRE’s damage inspections of each structure, or higher resolution imagery, since our 10 m pixels are too coarse to show individual buildings.</p>
 </section>
 </section>
 <section id="references" class="level2">
@@ -862,6 +1260,8 @@ Data variables:
 <li>Impact Observatory, Microsoft, &amp; Esri. (2023). <em>10m Annual Land Use Land Cover (9-class) V2</em> [Data set]. Microsoft Planetary Computer. https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02</li>
 <li>Microsoft Open Source, McFarland, M., Emanuele, R., Morris, D., &amp; Augspurger, T. (2022). <em>microsoft/PlanetaryComputer: October 2022</em> (Version 2022.10.28) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.7261897</li>
 <li>EDS 220: Working with Environmental Datasets. (2026). <em>Land cover statistics</em> [Course lesson]. UC Santa Barbara, Bren School of Environmental Science &amp; Management. https://meds-eds-220.github.io/MEDS-eds-220-course/book/chapters/lesson-17-raster-wrangling/lesson-17-raster-wrangling.html</li>
+<li>Eaton Fire. (2026, December 11). In <em>Wikipedia</em>. https://en.wikipedia.org/wiki/Eaton_Fire</li>
+<li>Palisades Fire. (2026, December 11). In <em>Wikipedia</em>. https://en.wikipedia.org/wiki/Palisades_Fire</li>
 </ul>
 
 

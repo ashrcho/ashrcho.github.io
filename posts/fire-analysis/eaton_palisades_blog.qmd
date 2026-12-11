@@ -1,5 +1,5 @@
 ---
-title: "Eaton and Palisades Fires: Burn Scars and Land Cover"
+title: "A Geospatial Analysis of the Eaton and Palisades Fires: Burn Scars and Land Cover"
 author: "Ashwin Chockkalingam"
 date: 2026-12-02
 categories: [Python, Geospatial, Remote Sensing]
@@ -9,18 +9,20 @@ execute:
   message: false
 ---
 
-![Photo: Brian van der Brug / Los Angeles Times](/images/fire.jpg)
+![Airtanker unloading water onto the Palisades Fire. Jan. 7, 2025 [Photo: Brian van der Brug / Los Angeles Times](https://www.latimes.com/environment/story/2026-10-02/long-awaited-investigation-outlines-failures-of-eaton-palisades-fires)](/images/fire.jpg)
 
-The full analysis, including the complete notebooks, is available in the [GitHub repository](https://github.com/ashrcho/eds220-hwk4).
+The full analysis for this project is available in this [GitHub repository](https://github.com/ashrcho/eds220-hwk4).
 
 ## Introduction
 
-In January 2025, the Eaton and Palisades Fires burned through parts of Los Angeles County. This geospatial analysis project contains two parts:
+The Palisades and Eaton fires were a pair of highly deadly and destructive fires that occurred in Los Angeles County in January of 2025. They started on the same day, January 7, and were both fully contained by January 31. Together, the two fires burned a total of 37,469 acres. The Palisades Fire began in the Santa Monica Mountains before spreading southwards, covering a large portion of the Pacific Palisades neighborhood. The Eaton Fire initially burned in Eaton Canyon in the San Gabriel Mountains before spreading southward into the Altadena community and the city of Sierra Madre. Both fires were made significantly more dangerous by the strong Santa Ana winds, which helped push and spread them. In total, the fires killed 31 people and caused an estimated $52.5 billion in damages.
 
-1. Visualizing the burn scars of the Eaton and Palisades Fires.
-2. Mapping the land cover inside the fire perimeters before the fires occurred.
+Given the deadly and widespread impacts of these fires, it is important to assess where they burned and what was affected inside the areas burned to develop an accurate picture of what occurred. Remote sensing serves us well in that aim because we can assess large areas of land without being on the ground. This project has two analyses, the first showing where the fires burned and the second assessing the land cover of those burn areas:
 
-This analysis helps us understand spatially where the Eaton and Palisades Fires burned, and what was on the ground in those areas before they burned.
+1. Burn scars: visualizing where each fire burned using a false color satellite image and the fire perimeters
+2. Land cover: mapping the types of land (trees, grass, buildings) inside the fire perimeters before the fires and calculating what percentage was human-developed area
+
+One aspect not addressed in this project but worth exploring is why certain areas burned while others did not. Understanding these patterns could help inform future fire prevention measures. 
 
 ## Highlights
 
@@ -31,14 +33,14 @@ This analysis helps us understand spatially where the Eaton and Palisades Fires 
 
 ## Data
 
-- **Fire perimeters (vector):** Eaton and Palisades dissolved fire perimeters (2025) from the Los Angeles County Enterprise GIS hub. They were built from NIFC FIRIS daily perimeter snapshots and dissolved into one burn perimeter per fire. Downloaded as GeoJSON files and used in both parts of the analysis.
-- **Landsat 8 imagery (raster):** Collection 2 Level-2 surface reflectance produced by the USGS. The scene is from February 23, 2025 and includes the visible, near infrared and shortwave infrared bands. Accessed via the Microsoft Planetary Computer and downloaded as a NetCDF file.
-- **Land cover (raster):** 10 m annual land cover map (9-class) made from Sentinel-2 imagery by Impact Observatory, Microsoft and Esri. Each pixel is labeled with a class such as trees or built area. We use the 2023 map since it's the most recent one, and we accessed it through the Planetary Computer's STAC catalog.
-- **Land cover class labels (CSV):** the code, name and official color of each class, prepared by the course teaching team.
+- **Fire perimeters (vector):** Eaton and Palisades dissolved fire perimeters (2025) from the Los Angeles County Enterprise GIS hub. They were built from NIFC FIRIS daily perimeter snapshots and dissolved into one burn perimeter per fire.
+- **Landsat 8 imagery (raster):** Collection 2 Level-2 surface reflectance produced by the USGS. The scene is from February 23, 2025 and includes the visible, near infrared and shortwave infrared bands. Accessed via the Microsoft Planetary Computer.
+- **Land cover (raster):** 10 meter annual land cover map (9-class) made from Sentinel-2 imagery by Impact Observatory, Microsoft and Esri. Each pixel is labeled with a class such as trees or built area. We use the 2023 map since it's the most recent one, and we accessed it through the Planetary Computer's STAC catalog.
+- **Land cover class labels (CSV):** the code, name and official color of each class. 
 
 ## Setup
 
-Both analyses use the same fire perimeters, which we load once at the start along with the libraries.
+Both analyses use the fire perimeter vector data. We can load it in once here at the start along with the relevant libraries.
 
 ```{python}
 # import libraries
@@ -55,27 +57,77 @@ import planetary_computer
 ```
 
 ```{python}
-# import fire perimeters
+# import fire perimeter data
 eaton_perimeter = gpd.read_file(os.path.join('data', 'Eaton_Perimeter_20250121.geojson'))
 pali_perimeter = gpd.read_file(os.path.join('data', 'Palisades_Perimieter_20250121.geojson'))
 ```
 
-Both perimeters are in WGS 84 (EPSG:4326), which is a geographic CRS, and both are dissolved, meaning each fire's polygons are merged into one row. They are both MultiPolygons, where tiny areas burned separately from the main burn area.
+### Exploring the fire perimeters
+
+Next we can check the columns, number of rows, type, and CRS of both fire perimeter geodataframes.
+
+```{python}
+# Columns
+print(f'Palisades fire perimeter columns: {pali_perimeter.columns}')
+print(f'Eaton fire perimeter columns: {eaton_perimeter.columns}')
+print()
+
+# Number of rows
+print(f'Palisades fire perimeter nrows: {pali_perimeter.shape[0]}')
+print(f'Eaton fire perimeter nrows: {eaton_perimeter.shape[0]}')
+print()
+
+# Check geometry type
+print(f'Palisades fire perimeter geometry type: {pali_perimeter.geom_type.iloc[0]}')
+print(f'Eaton fire perimeter geometry type: {eaton_perimeter.geom_type.iloc[0]}')
+print()
+
+# CRS
+print(f'Palisades fire perimeter CRS: {pali_perimeter.crs}')
+print(f'Eaton fire perimeter CRS: {eaton_perimeter.crs}')
+print()
+
+# Check geographic or projected
+print(f'Palisades fire perimeter CRS is geographic: {pali_perimeter.crs.is_geographic}')
+print(f'Eaton fire perimeter CRS is geographic: {eaton_perimeter.crs.is_geographic}')
+```
+
+We should also plot both perimeters to see their shape.
+
+```{python}
+#| fig-cap: "Eaton and Palisades fire perimeters, including the small areas that burned separately from each main burn area."
+# quickly plot both perimeters
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+eaton_perimeter.plot(ax=axes[0])
+axes[0].set_title('Eaton Fire Perimeter')
+pali_perimeter.plot(ax=axes[1])
+axes[1].set_title('Palisades Fire Perimeter')
+plt.show()
+```
+
+Both perimeters are in WGS 84 (EPSG:4326), which is a geographic CRS, and both are dissolved, meaning each fire's polygons are merged into one row. They are both MultiPolygons, and as we can see in the plots, tiny areas burned separately from the main burn area.
 
 ## Part 1: Seeing the Burn Scars with False Color Imagery
 
 ### Loading the Landsat data
 
-The Landsat 8 data is from February 23rd, 2025, about a month after the Palisades and Eaton fires burned in January 2025. We load it from a NetCDF file with `xarray`. The variables in this dataset are the spectral bands the satellite collected information on: red, green, blue, `nir08` (near infrared), and `swir22` (shortwave infrared), plus `spatial_ref`, which holds the CRS information.
+The Landsat 8 data is from February 23rd, 2025, about a month after the Palisades and Eaton fires burned in January 2025. We can load the data in from a NetCDF file using `xarray`. 
 
 ```{python}
 # import Landsat 8 data
 landsat = xr.open_dataset(os.path.join('data', 'landsat8-2025-02-23-palisades-eaton.nc'))
 ```
 
-### Restoring the CRS
+### Checking and restoring the CRS
 
-When we check the CRS of the Landsat data, it outputs `None` because `rioxarray` can't find it. We can get the CRS through `spatial_ref` and set it for the dataset. The data is in WGS 84 / UTM zone 11N (EPSG:32611), a projected CRS measured in meters.
+Next we need to get the CRS of the Landsat data. 
+
+```{python}
+# check the CRS of the Landsat data
+print(landsat.rio.crs)
+```
+
+The CRS outputs `None` because `rioxarray` can't find it. We can get the CRS through `spatial_ref` instead and set it for the dataset.
 
 ```{python}
 # get the CRS from spatial_ref and assign it to the dataset
@@ -83,9 +135,36 @@ crs_value = landsat['spatial_ref'].crs_wkt
 landsat.rio.write_crs(crs_value, inplace=True)
 ```
 
+Then we check the CRS again to see if setting it worked.
+
+```{python}
+# check that setting the CRS worked
+print(landsat.rio.crs)
+```
+
+Setting the CRS worked, and the data is in WGS 84 / UTM zone 11N (EPSG:32611), a projected CRS measured in meters.
+
 ### True color image
 
-A true color image uses the red, green and blue bands to show the scene roughly the way our eyes would see it. Plotting these bands directly gives a completely white image because the actual reflectance values in each band are far above the 0-1 range `imshow()` expects, so they get clipped to full brightness. There are also NaN values in the blue and green bands, which cause a warning. We correct for both of those issues by rescaling the reflectance values to fit in the 0-1 scale with `robust=True` and by giving the NaN values a value of 0, which makes those spots completely dark.
+A true color image uses the red, green and blue bands to show the scene roughly the way our eyes would see it. Our first attempt plots these bands directly.
+
+```{python}
+#| fig-cap: "First attempt at a true color image, plotted without rescaling."
+# first attempt at plotting true color image
+landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()
+plt.show()
+```
+
+The image is completely white because the actual reflectance values in each band are far above the 0-1 range `imshow()` expects, so they get clipped to full brightness. Plotting also gives a warning, so we check each band for NaN values.
+
+```{python}
+# check each band for NaN values
+print(f"Red band has NaN values: {landsat['red'].isnull().any().item()}")
+print(f"Green band has NaN values: {landsat['green'].isnull().any().item()}")
+print(f"Blue band has NaN values: {landsat['blue'].isnull().any().item()}")
+```
+
+The blue and green bands have NaN values, which cause the warning, while the red band doesn't. We correct for both of those issues by rescaling the reflectance values to fit in the 0-1 scale with `robust=True` and by giving the NaN values a value of 0, which makes those spots completely dark.
 
 ```{python}
 #| fig-cap: "True color image of the Palisades and Eaton fire area, February 23, 2025."
@@ -100,7 +179,7 @@ ax.set_ylabel('Northing (m)')
 plt.show()
 ```
 
-In true color, the burn scars are hard to pick out from the land around them.
+In true color, the burn scars are hard to pick out from the land around them. For this reason it would be relevant to visualize the burn scars in false color to better highlight them. 
 
 ### False color image
 
@@ -145,11 +224,11 @@ plt.show()
 
 The figure above is a false color image of the Eaton and Palisades fire scars with their perimeters outlined. The reddish-brown areas inside both perimeters are the burn scars. Particularly interesting is the green inside the fire perimeters, which suggests certain areas/pockets may have not been burned or less severely burned while the fire burned around them. The image shows us where the land burned. In the second analysis, we look at what was on the ground in those areas before the fires.
 
-## Part 2: What Was on the Ground Before the Fires
+## Part 2: Land Cover Analysis
 
 ### Finding the land cover map
 
-Land cover tells us what was on the ground in a given spot, such as trees or buildings. We use a land cover map from Impact Observatory, Microsoft and Esri that labels every 10 m x 10 m pixel with one of nine land cover types. The map is hosted on the Microsoft Planetary Computer, an online catalog of environmental data that we can search by location and year.
+Land cover tells us what was on the ground in a given spot, such as trees or buildings. We use a land cover map from Impact Observatory, Microsoft, and Esri that labels every 10 m x 10 m pixel with one of nine land cover types. The map is hosted on the Microsoft Planetary Computer, an online catalog of environmental data that we can search by location and year.
 
 We search by location with a bounding box which is the smallest rectangle that fits around both fires. The catalog only accepts latitude and longitude (EPSG:4326), and since our perimeters were converted to meters in Part 1, we convert them back before getting the box.
 
@@ -214,6 +293,7 @@ The numbers in this map are labels for land cover types (2 is trees and 7 is bui
 
 ```{python}
 #| fig-cap: "Land cover within the Eaton and Palisades fire perimeters, 2023."
+#| column: page
 # classes present in either fire, excluding No Data
 codes_present = np.union1d(np.unique(eaton_lulc), np.unique(pali_lulc))
 present = labels[labels['code'].isin(codes_present) & (labels['code'] != 0)]
@@ -232,10 +312,147 @@ for ax, clip, name in zip(axes, [eaton_lulc, pali_lulc], ['Eaton Fire', 'Palisad
     ax.set_title(name)
     ax.axis('off')
 
-fig.legend(handles=legend_entries, loc='center right')
+fig.legend(handles=legend_entries, loc='center left', bbox_to_anchor=(1,0.5))
 fig.suptitle('Land cover within the fire perimeters (2023)')
 plt.show()
 ```
+
+These two maps show the land cover within the Eaton and Palisades Fire perimeters, with each type represented by a different color. The land cover data is from 2023, prior to the fires in January 2025. For visualization purposes, each map was made to be approximately the same size, but the Eaton Fire perimeter is much smaller than the Palisades Fire perimeter.
+
+In both maps, the built areas are concentrated in the southern regions of the fire perimeters, with considerable amounts of rangeland and trees immediately adjacent to them. The rangeland and trees could have provided 'fuel' for the fires to spread quickly. Given that these fires started in the mountains, it appears that these communities were at a disadvantage due to their proximity to large areas of natural vegetation. There is also very little water, cropland, or bare ground within the perimeters. Something important to note is that not everywhere within the perimeters burned; some pockets may have remained untouched or burned less severely, as we saw in Part 1. An interesting next step would be to determine which land cover types went unburned or experienced less severe burning.
+
+### Land cover statistics
+
+The maps give us a picture of where each land cover type is. To know how much of each fire perimeter each type covers we can count the pixels in each land cover class. Both fires sit in the same map from earlier, so the same raster covers both of them and we can run the same steps on each fire.
+
+Since the steps are the same for both fires we can put them in a function to be more efficient. The function:
+
+1. counts the pixels per class with `np.unique()`
+2. matches each code to its class name using `labels`
+3. and then calculates the percentage of the perimeter each class covers.
+
+Pixels with a value of 0 are outside the perimeter (No Data), so we should drop them before counting the total number of pixels.
+
+```{python}
+def land_cover_stats(lulc_clip):
+    # number of pixels per class code
+    codes, counts = np.unique(lulc_clip.values, return_counts=True)
+    pix_counts = pd.DataFrame({'code': codes, 'count': counts})
+
+    # drop No Data pixels outside the perimeter
+    pix_counts = pix_counts[pix_counts['code'] != 0]
+
+    # add class names (and colors for plotting)
+    classes = pix_counts.merge(labels, on='code')
+
+    # percentage of the perimeter covered by each class, largest first
+    total_pixels = classes['count'].sum()
+    classes['percentage'] = classes['count'] / total_pixels * 100
+    return classes.sort_values('percentage', ascending=False).reset_index(drop=True)
+```
+
+```{python}
+# land cover statistics for each fire
+eaton_classes = land_cover_stats(eaton_lulc)
+pali_classes = land_cover_stats(pali_lulc)
+
+print('Eaton Fire')
+display(eaton_classes[['code', 'class_label', 'count', 'percentage']].round(2))
+print('Palisades Fire')
+display(pali_classes[['code', 'class_label', 'count', 'percentage']].round(2))
+```
+
+Each table lists the land cover classes inside the perimeter from the largest share to the smallest. In both fires, rangeland is the largest class, followed by trees and then built area. The remaining classes (bare ground, water, and crops) each cover less than 1% of either perimeter, and crops only shows up as a handful of pixels.
+
+### Built area
+
+Next we need to calculate how much of each perimeter was built area (code 7). Each pixel covers 10 m x 10 m, which is 100 m² or 0.0001 km², so multiplying the number of built area pixels by that gives the built area in km².
+
+```{python}
+# area of one 10 m x 10 m pixel in km²
+pixel_area_km2 = (10 * 10) / 1e6
+
+# built area rows (code 7) for each fire
+eaton_built = eaton_classes[eaton_classes['code'] == 7].iloc[0]
+pali_built = pali_classes[pali_classes['code'] == 7].iloc[0]
+
+# built area in km² and as a percentage of the perimeter
+eaton_built_km2 = round(eaton_built['count'] * pixel_area_km2, 2)
+pali_built_km2 = round(pali_built['count'] * pixel_area_km2, 2)
+eaton_built_pct = round(eaton_built['percentage'], 1)
+pali_built_pct = round(pali_built['percentage'], 1)
+
+print(f'Eaton Fire built area: {eaton_built_km2} km² ({eaton_built_pct}%)')
+print(f'Palisades Fire built area: {pali_built_km2} km² ({pali_built_pct}%)')
+```
+
+Built area covered 13.03 km² of the Eaton Fire perimeter, which is 22.9% of it, and 19.96 km² of the Palisades Fire perimeter, which is 20.8%. The Palisades Fire had more built area in total because its perimeter is larger, but the Eaton Fire had a slightly larger share of its perimeter as built area.
+
+### Comparing the two fires
+
+To compare the land cover in the two fires, we plot the classes that cover more than 1% of each perimeter, with the largest class at the top.
+
+```{python}
+#| fig-cap: "Percentage of the Eaton and Palisades fire perimeters covered by each land cover class (classes above 1%), based on 2023 land cover data."
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharex=True)
+for ax, classes, name in zip(axes, [eaton_classes, pali_classes], ['Eaton Fire', 'Palisades Fire']):
+    # keep classes covering more than 1% of the perimeter
+    over_1 = classes[classes['percentage'] > 1]
+    ax.barh(over_1['class_label'], over_1['percentage'], color=over_1['color'])
+
+    # largest class at the top
+    ax.invert_yaxis()
+    ax.set_title(name)
+    ax.set_xlabel('Percentage of perimeter (%)')
+
+fig.suptitle('Land cover within the fire perimeters (2023)')
+plt.tight_layout()
+plt.show()
+```
+
+The two fires had a very similar mix of land cover. Rangeland covered about half of each perimeter (48.7% for the Eaton Fire and 49.2% for the Palisades Fire), followed by trees (27.4% and 29.9%) and built area (22.9% and 20.8%). Together, these three classes make up over 99% of both perimeters, which is why they are the only classes above 1% in the bar plots.
+
+### Checking the areas
+
+As a check, the total area of the land cover pixels should be close to the area of each fire perimeter. Our perimeters are still in the projected CRS from Part 1, which is measured in meters, so their area comes out in m² and we can divide by 1,000,000 to get km².
+
+```{python}
+# total area of the land cover pixels in km²
+eaton_pixels_km2 = round(eaton_classes['count'].sum() * pixel_area_km2, 2)
+pali_pixels_km2 = round(pali_classes['count'].sum() * pixel_area_km2, 2)
+
+# area of each fire perimeter in km²
+eaton_perimeter_km2 = round(eaton_perimeter.area.sum() / 1e6, 2)
+pali_perimeter_km2 = round(pali_perimeter.area.sum() / 1e6, 2)
+
+print(f'Eaton Fire land cover pixels: {eaton_pixels_km2} km²')
+print(f'Eaton Fire perimeter: {eaton_perimeter_km2} km²')
+print()
+print(f'Palisades Fire land cover pixels: {pali_pixels_km2} km²')
+print(f'Palisades Fire perimeter: {pali_perimeter_km2} km²')
+```
+
+For the Eaton Fire, the land cover pixels and the perimeter both come out to 56.86 km², so the pixel counts cover the whole perimeter. For the Palisades Fire, the land cover pixels add up to 96.09 km² compared to a perimeter area of 97.31 km², which is 1.22 km² short, or about 1% of the perimeter. Both are close enough that the percentages above describe the land cover within both perimeters well.
+
+### Reflection Questions
+
+To top off this analysis it's worth reflecting on some key questions that will have an effect on how we interpret our results:
+
+1. Almost a quarter of the Eaton Fire perimeter was built area. What does this tell you about where this fire burned?
+
+It tells us that a good portion of this fire likely burned in neighborhoods as well as wildland. As we saw in the maps, the built area sits along the southern edge of the perimeter right next to rangeland and trees, so the fire likely moved from the natural areas into the neighborhoods.
+
+2. The land cover map is from 2023 and the fires burned in January 2025. Is the map close enough to describe what was on the ground before the fires? What could have changed in between?
+
+The map is likely close enough, since it is only one to two years older than the fires and most land cover doesn't change much in that time. Still, some things could have changed in between. Built area could have expanded with new construction, so our analysis may undercount how much built area was affected in these fires. Another change that could've occurred is nature itself changing, such as more trees being planted by humans or growing naturally.
+
+3. *Rangeland* covers about half of both perimeters. Read its description in the [dataset's documentation](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02). What kinds of vegetation does it group together? Why could this matter when we talk about fire?
+
+It groups together grasses and shrubs (scrub) with little to no tree cover, which used to be two separate classes in this dataset. This matters because fire thrives on this type of vegetation, especially when it's dry, but grasses and shrubs burn differently. Dry grass lets a fire spread quickly, while dense shrubs like the chaparral common in Southern California burn hotter and longer. Since rangeland lumps them together, we can't tell how much of each perimeter was grass versus shrubland.
+
+4. Land cover within the perimeter tells us what was there, not what burned or how badly. What other data would you need to know how many buildings were destroyed, or how severely the vegetation burned?
+
+For how severely the vegetation burned, we'd need satellite imagery from right before the fires to compare with imagery from after. Comparing the near infrared and shortwave infrared bands before and after (the same bands we used in Part 1) shows how much each area changed, which is how burn severity is usually measured. For how many buildings were destroyed, we'd need data collected on a more local scale, like CAL FIRE's damage inspections of each structure, or higher resolution imagery, since our 10 m pixels are too coarse to show individual buildings.
 
 ## References
 
@@ -244,3 +461,5 @@ plt.show()
 - Impact Observatory, Microsoft, & Esri. (2023). *10m Annual Land Use Land Cover (9-class) V2* [Data set]. Microsoft Planetary Computer. https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02
 - Microsoft Open Source, McFarland, M., Emanuele, R., Morris, D., & Augspurger, T. (2022). *microsoft/PlanetaryComputer: October 2022* (Version 2022.10.28) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.7261897
 - EDS 220: Working with Environmental Datasets. (2026). *Land cover statistics* [Course lesson]. UC Santa Barbara, Bren School of Environmental Science & Management. https://meds-eds-220.github.io/MEDS-eds-220-course/book/chapters/lesson-17-raster-wrangling/lesson-17-raster-wrangling.html
+- Eaton Fire. (2026, December 11). In *Wikipedia*. https://en.wikipedia.org/wiki/Eaton_Fire
+- Palisades Fire. (2026, December 11). In *Wikipedia*. https://en.wikipedia.org/wiki/Palisades_Fire
