@@ -11,7 +11,7 @@ execute:
 
 ![Airtanker unloading water onto the Palisades Fire. Jan. 7, 2025 [Photo: Brian van der Brug / Los Angeles Times](https://www.latimes.com/environment/story/2026-10-02/long-awaited-investigation-outlines-failures-of-eaton-palisades-fires)](/images/fire.jpg)
 
-The full analysis for this project is available in this [GitHub repository](https://github.com/ashrcho/eds220-hwk4).
+The full analysis for this project is available in this [GitHub repository](https://github.com/ashrcho/2025_LA_FireAnalysis).
 
 ## Introduction
 
