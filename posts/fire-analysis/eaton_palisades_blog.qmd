@@ -454,6 +454,7 @@ It groups together grasses and shrubs (scrub) with little to no tree cover, whic
 
 For how severely the vegetation burned, we'd need satellite imagery from right before the fires to compare with imagery from after. Comparing the near infrared and shortwave infrared bands before and after (the same bands we used in Part 1) shows how much each area changed, which is how burn severity is usually measured. For how many buildings were destroyed, we'd need data collected on a more local scale, like CAL FIRE's damage inspections of each structure, or higher resolution imagery, since our 10 m pixels are too coarse to show individual buildings.
 
+
 ## References
 
 - Los Angeles County Enterprise GIS. (2026). *Palisades and Eaton dissolved fire perimeters (2025)* [Data set]. Source data from CAL FIRE and NIFC FIRIS. https://egis-lacounty.hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about

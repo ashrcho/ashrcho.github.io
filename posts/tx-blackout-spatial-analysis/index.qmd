@@ -3,6 +3,9 @@ title: "Houston Blackout Spatial Analysis"
 author: "Ashwin Chockkalingam"
 date: 2026-12-02
 categories: [R, Geospatial, Remote Sensing]
+format:
+  html:
+    code-fold: true
 execute:
   warning: false
   message: false
@@ -11,9 +14,9 @@ execute:
 
 ## Introduction
 
-In mid-February 2021, Texas experienced a series of catastrophic winter storms considered among the worst in recent state history. The storms lasted from February 10th to the 20th, bringing snow, sleet, and extreme cold (temperatures in Dallas [dropped as low as −2 °F](https://www.dallasnews.com/news/weather/2021/02/16/thousands-still-without-power-as-north-texas-reaches-record-low-temperature/)). Of all the issues brought on by the disaster, the failure of the power grid had some of the worst knock-on effects.
+In mid-February 2021, Texas experienced a series of catastrophic winter storms considered among the worst in recent state history. The storms lasted from February 10th to the 20th, bringing snow, sleet, and extreme cold (temperatures in Dallas dropped as low as −2 °F (Dallas Morning News, 2021)). Of all the issues brought on by the disaster, the failure of the power grid had some of the worst knock-on effects.
 
-Why did the grid fail, you may ask? The power sources that contribute to electricity generation (natural gas, wind, coal, nuclear, and solar) [all slowed down considerably in the extreme cold](https://www.texastribune.org/2022/02/15/texas-power-grid-winter-storm-2021/), with some power plants going offline entirely. This resulted in a significant drop in electricity production. At the same time, demand rose as people stayed indoors and heated their homes. Electricity demand outstripped supply, leaving the grid at risk of a total shutdown. To prevent that even-worse scenario, grid operators had no choice but to impose controlled outages on "roughly 20% of the system," according to former ERCOT (Electric Reliability Council of Texas) board member [Peter Cramton](https://www.utilitydive.com/news/lessons-from-the-2021-texas-electricity-crisis/596998/). The shortage was so severe that utilities were unable to rotate outages, which is done to ensure no one place is shut down the whole time, so in certain areas, the same neighborhoods went without electricity for long stretches. As Cramton assessed, "Millions of Texans were without power and water for days during freezing temperatures." The sustained outage likely affected people's ability to survive the storm and may have led to deaths.
+Why did the grid fail, you may ask? The power sources that contribute to electricity generation (natural gas, wind, coal, nuclear, and solar) all slowed down considerably in the extreme cold (Texas Tribune, 2022), with some power plants going offline entirely. This resulted in a significant drop in electricity production. At the same time, demand rose as people stayed indoors and heated their homes. A grid can usually bring in power from its neighbors to cover a gap like this, but Texas had few options. The state runs its own grid, managed by ERCOT (Electric Reliability Council of Texas), and it is mostly isolated from the rest of the country. Its connections to Mexico and the Eastern U.S. grid can only carry a limited amount of power, and the Eastern U.S. was hit by the same storm, leaving Texas unable to get much help from other areas (Douglas et al., 2021). Electricity demand outstripped supply, leaving the grid at risk of a total shutdown. To prevent that even-worse scenario, grid operators had no choice but to impose controlled outages on "roughly 20% of the system," according to former ERCOT board member Peter Cramton (2021). The shortage was so severe that utilities were unable to rotate outages, which is done to ensure no one place is shut down the whole time, so in certain areas, the same neighborhoods went without electricity for long stretches. As Cramton assessed, "Millions of Texans were without power and water for days during freezing temperatures." The sustained outage likely affected people's ability to survive the storm and may have led to deaths.
 
 Given the severity of the event and how it unfolded, it is important to assess its impact by understanding how many people were affected and which areas experienced the greatest disruptions, as this can help inform preventive measures and improve preparedness for future events. To do so, we can leverage geospatial analysis of remotely sensed satellite data. In particular, nighttime lights serve as a useful proxy for electricity consumption, and comparing satellite imagery from before and during the storms can help identify areas that experienced power outages.
 
@@ -61,7 +64,8 @@ The code follows these high-level steps:
 2. Prepare the night lights data by combining the satellite tiles for each date and cropping to the Houston area.
 3. Identify blackout areas by flagging places where night light dropped sharply between the two dates.
 4. Remove areas near highways so changes in highway light aren't counted as blackouts.
-5. Map and count the homes that fall within the blackout areas.
+5. Calculate the total area of the remaining blackout areas.
+6. Map and count the homes that fall within the blackout areas.
 
 ## Analysis
 
@@ -124,8 +128,12 @@ feb7_mosaic <- st_mosaic(feb7_h08v05, feb7_h08v06)
 feb16_mosaic <- st_mosaic(feb16_h08v05, feb16_h08v06)
 
 # view the merged Feb 7 raster (both dates cover the same area)
-plot(feb7_mosaic)
+plot(feb7_mosaic, main = "Merged Night Lights Tiles, February 7, 2021")
+```
 
+We also check the geographic extent of the combined raster.
+
+```{r}
 # check the geographic extent of our combined rasters
 st_bbox(feb7_mosaic)
 ```
@@ -156,19 +164,35 @@ feb16_houston <- feb16_mosaic[houston_box]
 
 #### Night light before and during the storms
 
-Now we can compare the two nights. Light is measured in nW cm⁻² sr⁻¹, and brighter colors mean more light. Most of the area is dim with only a few very bright spots, so the color ranges are narrow at the low end and wide at the high end. That keeps the dim areas from blending into one color. Both maps use the same ranges so they can be compared directly.
+Now we can compare the two nights. Light is measured in nW cm⁻² sr⁻¹, and darker colors mean more light. Most of the area is dim with only a few very bright spots, so the color ranges are narrow at the low end and wide at the high end. That keeps the dim areas from blending into one color. Both maps use the same ranges so they can be compared directly.
 
 ```{r}
-# mapping
-feb7_map <- tm_shape(feb7_houston) +
-  tm_raster(col.scale = tm_scale_intervals(breaks = c(0, 100, 200, 400, 800, 1600, Inf)))
+#| fig-width: 10
+#| fig-height: 6
+# same breaks on both maps so colors mean the same thing
+light_breaks <- c(0, 100, 200, 400, 800, 1600, Inf)
 
-feb16_map <- tm_shape(feb16_houston) +
-  tm_raster(col.scale = tm_scale_intervals(breaks = c(0, 100, 200, 400, 800, 1600, Inf)))
+# mapping (raster is partly transparent so the basemap shows through)
+feb7_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(feb7_houston) +
+  tm_raster(col.scale = tm_scale_intervals(breaks = light_breaks),
+            col.legend = tm_legend(title = "Radiance\n(nW/cm²/sr)"),
+            col_alpha = 0.7) +
+  tm_title("Houston Night Lights, February 7, 2021 (Before Storms)") +
+  tm_scalebar(breaks = c(0, 10, 20)) +
+  tm_compass()
 
-# plot maps
-print(feb7_map)
-print(feb16_map)
+feb16_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(feb16_houston) +
+  tm_raster(col.scale = tm_scale_intervals(breaks = light_breaks),
+            col.legend = tm_legend(title = "Radiance\n(nW/cm²/sr)"),
+            col_alpha = 0.7) +
+  tm_title("Houston Night Lights, February 16, 2021 (During Storms)") +
+  tm_scalebar(breaks = c(0, 10, 20)) +
+  tm_compass()
+
+# plot maps side by side
+tmap_arrange(feb7_map, feb16_map, ncol = 2)
 ```
 
 Some dimming is visible, but to pinpoint where light was lost we need to compare the two nights cell by cell.
@@ -183,9 +207,21 @@ Subtracting the Feb 16 raster from the Feb 7 raster gives the change in light fo
 # get the change in light
 light_change <- feb7_houston - feb16_houston
 
-# view the change in light
-plot(light_change)
+# map the change in light (quantile breaks, same as the default plot() display)
+change_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(light_change) +
+  tm_raster(col.scale = tm_scale_intervals(style = "quantile"),
+            col.legend = tm_legend(title = "Change in radiance\n(nW/cm²/sr)"),
+            col_alpha = 0.7) +
+  tm_title("Change in Night Lights, Houston, February 7 to 16, 2021") +
+  tm_scalebar() +
+  tm_compass() +
+  tm_layout(scale = 0.6)
+
+print(change_map)
 ```
+
+The colors use quantile breaks, so each color holds roughly the same number of cells. Four of the five colors are negative, which means most cells were brighter on Feb 16 than on Feb 7, many of them by only a few units. Every cell that got darker falls into the lightest color along with cells that barely changed. Night light shifts a little from one night to the next, and this map can't tell blackouts apart from that ordinary change on its own. That is why the next step sets a threshold.
 
 #### Flagging blackout cells
 
@@ -196,8 +232,20 @@ Light varies a bit from night to night for ordinary reasons, so not every drop i
 blackout_mask <- light_change
 blackout_mask[blackout_mask <= 200] <- NA
 
-# view the blackout cells
-plot(blackout_mask)
+# map the blackout cells (NA cells left transparent so the basemap shows)
+mask_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(blackout_mask) +
+  tm_raster(col.scale = tm_scale_intervals(breaks = c(200, 400, 800, 1600, 3200, Inf),
+                                           values = "brewer.reds",
+                                           value.na = "transparent"),
+            col.legend = tm_legend(title = "Drop in radiance\n(nW/cm²/sr)",
+                                   na.show = FALSE)) +
+  tm_title("Likely Blackout Cells, Houston, February 16, 2021") +
+  tm_scalebar() +
+  tm_compass() +
+  tm_layout(scale = 0.6)
+
+print(mask_map)
 ```
 
 Each colored cell is a likely blackout area. Some of them still include highways, which we handle in the next section.
@@ -243,9 +291,36 @@ Then we cut the highway zone out of the blackout areas.
 blackout_nohw <- st_difference(blackout_3083, highway_buffer)
 ```
 
+We then view the blackout areas with the highways removed.
+
+```{r}
+# map the blackout areas with highways removed
+nohw_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(blackout_nohw) +
+  tm_fill(fill = "black") +
+  tm_title("Blackout Areas With Highways Removed, Houston, February 16, 2021") +
+  tm_scalebar() +
+  tm_compass() +
+  tm_layout(scale = 0.6)
+
+print(nohw_map)
+```
+
+Each black area is a likely blackout area left after removing land within 200 meters of a motorway. Compared with the previous map, thin gaps now cut through the blackout areas where the highway zones were removed. The black areas can look larger than the red cells above because every area here is drawn in the same solid color, while the previous map shaded smaller drops in light red.
+
+With the highway zones removed, we add up the area of the remaining blackout polygons and convert it to square kilometers.
+
+```{r}
+# total blackout area after removing highway zones, in km²
+blackout_area <- units::set_units(sum(st_area(blackout_nohw)), km^2)
+blackout_area
+```
+
+The remaining blackout areas cover about 1,198 square kilometers.
+
 ### Homes That Lost Power
 
-After matching the homes' CRS, we keep the homes that intersect a blackout area. We use `st_filter()` instead of `st_join()` because a home touching two blackout cells would be counted twice by `st_join()`, while `st_filter()` keeps it once.
+Our goal is to estimate how many homes lost power, which means finding the homes that sit inside the blackout areas. After matching the homes' CRS, we keep the homes that intersect a blackout area. We use `st_filter()` instead of `st_join()` because a home touching two blackout cells would be counted twice by `st_join()`, while `st_filter()` keeps it once.
 
 ```{r}
 # match crs to the blackout polygons
@@ -255,30 +330,55 @@ homes <- st_transform(homes, crs = 3083)
 blackout_homes <- st_filter(homes, blackout_nohw)
 ```
 
+Next, we count the homes in blackout areas and all the homes in the study area.
+
+```{r}
+# count homes in blackout areas, and all homes in the study area
+nrow(blackout_homes)
+nrow(homes)
+```
+
 About `r format(nrow(blackout_homes), big.mark = ",")` homes lost power out of the `r format(nrow(homes), big.mark = ",")` homes in the area.
+
+#### Mapping homes that lost power
+
+Finally, we map the homes that lost power.
 
 ```{r}
 # map homes that lost power
-homes_map <- tm_shape(blackout_homes) +
-  tm_fill(fill = "blue")
+homes_map <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(blackout_homes) +
+  tm_fill(fill = "blue") +
+  tm_title("Estimated Homes That Lost Power, Houston, February 16, 2021") +
+  tm_scalebar() +
+  tm_compass() +
+  tm_layout(scale = 0.6)
 
 print(homes_map)
 ```
 
+Each blue mark is a home inside a blackout area. The homes are small at this scale, but they show where the estimated outages hit. Most of them form a band running east to west through central Houston. There is also a dense cluster on the western edge of the city, with smaller groups to the northeast and near the coast to the southeast.
+
 ## Conclusion
 
-We found in this analysis that approximately 157,408 out of 475,941 homes in the Houston area were affected by the blackouts which resulted from the winter storms. Our results are limited by our approach. Limitations included dropping all homes within 200 meters of the highway, homes which could've been affected by the blackout but we de facto dropped them. We identified cells that were darker, but those cells contain many homes, so we could've mistakenly assigned many homes that weren't affected by the blackout as being affected.
+We found in this analysis that approximately 157,408 out of 475,941 homes in the Houston area were affected by the blackouts which resulted from the winter storms, across about 1,198 square kilometers of blackout area. Most of the affected homes were tightly clustered, which suggests that entire neighborhoods lost power.
+
+Our results are limited by our approach. Limitations included dropping all homes within 200 meters of a highway, even though some of those homes could've been affected by the blackout. We identified cells that were darker, but those cells contain many homes, so we could've mistakenly assigned many homes that weren't affected by the blackout as being affected.
+
+With more granular information, we can begin to investigate environmental justice questions like which neighborhoods were the most affected during the blackout and what their demographics were. This would let us dig into further questions, like why those neighborhoods were more likely to be affected as opposed to others (poorer infrastructure, specific choices made by the grid operator, among other possibilities). Specific analyses we could follow up with include joining census demographic data to the blackout homes, as well as checking whether the same neighborhoods stayed without power across several nights. That would test what the articles cited in the introduction reported about utilities being unable to rotate outages between neighborhoods.
 
 ## References
 
 - Dallas Morning News. (2021, February 16). Thousands still without power as North Texas reaches record low temperature. https://www.dallasnews.com/news/weather/2021/02/16/thousands-still-without-power-as-north-texas-reaches-record-low-temperature/
 
--Texas Tribune. (2022, February 15). Texas power grid winter storm 2021. https://www.texastribune.org/2022/02/15/texas-power-grid-winter-storm-2021/
+- Douglas, E., McGee, K., & McCullough, J. (2021, February 17). Texas leaders failed to heed warnings that left the state's power grid vulnerable to winter extremes, experts say. The Texas Tribune. https://www.texastribune.org/2021/02/17/texas-power-grid-failures/
 
--Utility Dive. Lessons from the 2021 Texas electricity crisis. https://www.utilitydive.com/news/lessons-from-the-2021-texas-electricity-crisis/596998/
+- Texas Tribune. (2022, February 15). Texas power grid winter storm 2021. https://www.texastribune.org/2022/02/15/texas-power-grid-winter-storm-2021/
 
--Román, M.O., et al. VNP46A1 – VIIRS/NPP Daily Gridded Day Night Band 15 arc-second Linear Lat Lon Grid Night, Collection 001. NASA Level-1 and Atmospheric Archive & Distribution System Distributed Active Archive Center (LAADS DAAC). https://doi.org/10.5067/VIIRS/VNP46A1.001. Tiles h08v05 and h08v06 for 2021-02-07 and 2021-02-16, downloaded and prepared by the EDS 223 teaching team.
+- Cramton, P. (2021, March 23). Lessons from the 2021 Texas electricity crisis. Utility Dive. https://www.utilitydive.com/news/lessons-from-the-2021-texas-electricity-crisis/596998/
 
--OpenStreetMap contributors. OpenStreetMap roads data for Texas. Retrieved via Geofabrik GmbH, https://download.geofabrik.de/. Subset to the Houston metropolitan area (gis_osm_roads_free_1.gpkg) by the EDS 223 teaching team. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+- Román, M.O., et al. VNP46A1 – VIIRS/NPP Daily Gridded Day Night Band 15 arc-second Linear Lat Lon Grid Night, Collection 001. NASA Level-1 and Atmospheric Archive & Distribution System Distributed Active Archive Center (LAADS DAAC). https://doi.org/10.5067/VIIRS/VNP46A1.001. Tiles h08v05 and h08v06 for 2021-02-07 and 2021-02-16, downloaded and prepared by the EDS 223 teaching team.
 
--OpenStreetMap contributors. OpenStreetMap buildings data for Texas. Retrieved via Geofabrik GmbH, https://download.geofabrik.de/. Subset to houses in the Houston metropolitan area (gis_osm_buildings_a_free_1.gpkg) by the EDS 223 teaching team. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+- OpenStreetMap contributors. OpenStreetMap roads data for Texas. Retrieved via Geofabrik GmbH, https://download.geofabrik.de/. Subset to the Houston metropolitan area (gis_osm_roads_free_1.gpkg) by the EDS 223 teaching team. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+
+- OpenStreetMap contributors. OpenStreetMap buildings data for Texas. Retrieved via Geofabrik GmbH, https://download.geofabrik.de/. Subset to houses in the Houston metropolitan area (gis_osm_buildings_a_free_1.gpkg) by the EDS 223 teaching team. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).
